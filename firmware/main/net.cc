@@ -1,5 +1,6 @@
 #include "net.h"
 
+#include <atomic>
 #include <cstdio>
 #include <cstring>
 
@@ -20,6 +21,8 @@ static char s_ip[16];
 static std::string s_device_id;
 static std::string s_status_topic;
 static std::string s_reading_topic;
+static std::string s_image_topic;
+static std::atomic<bool> s_connected{false};
 static const char kOfflineStatus[] = "{\"online\":false}";
 
 static void on_wifi_event(void *, esp_event_base_t base, int32_t id, void *data) {
@@ -60,11 +63,13 @@ void wifi_connect() {
 
 static void on_mqtt_event(void *, esp_event_base_t, int32_t id, void *) {
   if (id == MQTT_EVENT_CONNECTED) {
+    s_connected = true;
     char status[64];
     snprintf(status, sizeof(status), "{\"online\":true,\"ip\":\"%s\"}", s_ip);
     esp_mqtt_client_publish(s_mqtt, s_status_topic.c_str(), status, 0, 1, 1);
     ESP_LOGI(TAG, "mqtt connected as %s", s_device_id.c_str());
   } else if (id == MQTT_EVENT_DISCONNECTED) {
+    s_connected = false;
     ESP_LOGW(TAG, "mqtt disconnected");
   }
 }
@@ -81,6 +86,7 @@ void mqtt_start() {
   std::string base = std::string(CONFIG_METER_MQTT_PREFIX) + "/" + s_device_id;
   s_status_topic = base + "/status";
   s_reading_topic = base + "/reading";
+  s_image_topic = base + "/image";
 
   esp_mqtt_client_config_t cfg = {};
   cfg.broker.address.uri = CONFIG_METER_MQTT_URI;
@@ -101,3 +107,10 @@ void mqtt_publish_reading(const std::string &payload) {
   if (!s_mqtt) return;
   esp_mqtt_client_publish(s_mqtt, s_reading_topic.c_str(), payload.c_str(), payload.size(), 1, 0);
 }
+
+bool mqtt_publish_image(const uint8_t *jpeg, size_t len) {
+  if (!s_mqtt || !s_connected) return false;
+  return esp_mqtt_client_publish(s_mqtt, s_image_topic.c_str(), (const char *)jpeg, len, 1, 1) >= 0;
+}
+
+bool mqtt_is_connected() { return s_mqtt && s_connected; }
