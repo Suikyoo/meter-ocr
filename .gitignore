@@ -20,3 +20,5 @@ server/frontend/dist/
 training/scenes.png
 data/detect/
 server/models/*.onnx
+training/*.pt
+training/runs/

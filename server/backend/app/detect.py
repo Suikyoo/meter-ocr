@@ -56,7 +56,10 @@ class Detector:
         self.name = os.path.basename(model_path)
         self.size = input_size
         self.session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
-        self.input_name = self.session.get_inputs()[0].name
+        model_input = self.session.get_inputs()[0]
+        self.input_name = model_input.name
+        if isinstance(model_input.shape[2], int):  # exported with a fixed size, follow it
+            self.size = model_input.shape[2]
 
     def detect(self, image_bgr: np.ndarray) -> list[Box]:
         if image_bgr.ndim == 2:

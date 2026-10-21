@@ -60,9 +60,9 @@ def main():
 
     model = YOLO("yolov8n.pt")
     model.train(data=yaml_path, epochs=args.epochs, imgsz=args.imgsz, device=args.device,
-                project=os.path.join(args.work, "runs"), name="digits", exist_ok=True,
+                project=os.path.abspath(os.path.join(args.work, "runs")), name="digits", exist_ok=True,
                 batch=16, workers=2, plots=False, verbose=False)
-    best = YOLO(os.path.join(args.work, "runs", "digits", "weights", "best.pt"))
+    best = YOLO(os.path.join(os.path.abspath(args.work), "runs", "digits", "weights", "best.pt"))
     synth = best.val(data=yaml_path, imgsz=args.imgsz, device=args.device, plots=False)
     print(f"synthetic val mAP50: {synth.box.map50:.3f}")
     if args.real and os.path.isdir(os.path.join(args.work, "images", "val_real")):

@@ -16,9 +16,12 @@ services:
       MQTT_URL: mqtt://mosquitto:1883
       MQTT_PREFIX: meter
       DB_PATH: /data/meter.db
+      IMAGE_DIR: /data/images
+      DETECTOR_MODEL: /models/digits.onnx
       TZ: Asia/Manila
     volumes:
       - app-data:/data
+      - ./models:/models:ro
     depends_on:
       - mosquitto
     restart: unless-stopped
