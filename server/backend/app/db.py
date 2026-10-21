@@ -1,4 +1,5 @@
 """SQLite schema, writes, and read queries."""
+import json
 import sqlite3
 
 from .consumption import consumption_delta, hour_floor
@@ -30,6 +31,13 @@ CREATE TABLE IF NOT EXISTS device_images (
     ts INTEGER NOT NULL,
     width INTEGER NOT NULL,
     height INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS device_zones (
+    device_id TEXT PRIMARY KEY,
+    detected_at INTEGER NOT NULL,
+    image_ts INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    boxes TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS hourly (
     device_id TEXT NOT NULL,
@@ -156,4 +164,21 @@ def save_image(conn, device_id: str, ts: int, width: int, height: int) -> None:
 
 def get_image(conn, device_id: str) -> sqlite3.Row | None:
     return conn.execute("SELECT * FROM device_images WHERE device_id = ?",
+                        (device_id,)).fetchone()
+
+
+def save_zones(conn, device_id: str, detected_at: int, image_ts: int, model: str,
+                boxes: list) -> None:
+    payload = json.dumps([[b.x, b.y, b.w, b.h, b.conf] for b in boxes])
+    with conn:
+        conn.execute(
+            "INSERT INTO device_zones (device_id, detected_at, image_ts, model, boxes) "
+            "VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(device_id) DO UPDATE SET detected_at = excluded.detected_at, "
+            "image_ts = excluded.image_ts, model = excluded.model, boxes = excluded.boxes",
+            (device_id, detected_at, image_ts, model, payload))
+
+
+def get_zones(conn, device_id: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM device_zones WHERE device_id = ?",
                         (device_id,)).fetchone()

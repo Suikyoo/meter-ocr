@@ -1,11 +1,17 @@
 """JSON API."""
+import json
+import os
 from datetime import date, datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import FileResponse
 
 from . import db
 from .consumption import bucketize, window
+from .detect import Box
+from .ingest import image_path
+from .zones import run_detection
 
 router = APIRouter()
 UNIT = "kWh"
@@ -87,3 +93,60 @@ def device_consumption(device_id: str, request: Request, period: Period = "hour"
         "has_reset": db.has_reset(conn, device_id, start, end),
         "current": current,
     }
+
+
+def _zones_body(conn, tz, status: str, image, zones) -> dict:
+    boxes = []
+    if zones is not None:
+        boxes = [Box(*b) for b in json.loads(zones["boxes"])]
+    return {
+        "status": status,
+        "image": None if image is None else
+        {"ts": _iso(image["ts"], tz), "width": image["width"], "height": image["height"]},
+        "detected_at": None if zones is None else _iso(zones["detected_at"], tz),
+        "model": None if zones is None else zones["model"],
+        "boxes": [{"index": i, "x": round(b.x, 1), "y": round(b.y, 1), "w": round(b.w, 1),
+                   "h": round(b.h, 1), "conf": round(b.conf, 3)}
+                  for i, b in enumerate(boxes, 1)],
+    }
+
+
+def _zones_response(request: Request, conn, device_id: str, force: bool) -> dict:
+    if db.get_device(conn, device_id) is None:
+        raise HTTPException(status_code=404, detail="unknown device")
+    tz = request.app.state.settings.tz
+    image = db.get_image(conn, device_id)
+    if image is None:
+        return _zones_body(conn, tz, "no_image", None, None)
+    zones = db.get_zones(conn, device_id)
+    current = zones is not None and zones["image_ts"] == image["ts"]
+    if not current or force:
+        detector = request.app.state.detector
+        if detector is None:
+            return _zones_body(conn, tz, "no_model", image, None)
+        if run_detection(conn, detector, request.app.state.settings.image_dir, device_id,
+                         int(request.app.state.clock().timestamp())) is None:
+            return _zones_body(conn, tz, "no_image", None, None)
+        zones = db.get_zones(conn, device_id)
+    status = "ok" if json.loads(zones["boxes"]) else "none_found"
+    return _zones_body(conn, tz, status, image, zones)
+
+
+@router.get("/devices/{device_id}/zones")
+def device_zones(device_id: str, request: Request, conn=Depends(get_conn)):
+    return _zones_response(request, conn, device_id, force=False)
+
+
+@router.post("/devices/{device_id}/zones/detect")
+def detect_zones(device_id: str, request: Request, conn=Depends(get_conn)):
+    return _zones_response(request, conn, device_id, force=True)
+
+
+@router.get("/devices/{device_id}/image")
+def device_image(device_id: str, request: Request, conn=Depends(get_conn)):
+    if db.get_device(conn, device_id) is None or db.get_image(conn, device_id) is None:
+        raise HTTPException(status_code=404, detail="no image")
+    path = image_path(request.app.state.settings.image_dir, device_id)
+    if not os.path.isfile(path):
+        raise HTTPException(status_code=404, detail="no image")
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "no-cache"})
