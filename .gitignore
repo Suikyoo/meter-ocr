@@ -17,3 +17,6 @@ server/backend/.venv/
 server/backend/*.db*
 server/frontend/node_modules/
 server/frontend/dist/
+training/scenes.png
+data/detect/
+server/models/*.onnx

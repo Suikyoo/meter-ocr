@@ -96,6 +96,16 @@ def random_pattern(rng, cls):
 
 
 def render(rng, cls):
+    canvas, _ = render_raw(rng, cls)
+    return normalize(canvas)
+
+
+def render_raw(rng, cls, neighbours=True):
+    """Render one digit on the CW x CH canvas, before normalisation.
+
+    Returns the augmented uint8 canvas and the digit cell's box (x, y, w, h) in canvas pixels.
+    `neighbours=False` leaves the cells beside it empty, so scenes can place real neighbours.
+    """
     style = "lcd" if rng.random() < 0.5 else "led"
     if style == "lcd":
         bg = rng.uniform(130, 225)
@@ -120,10 +130,19 @@ def render(rng, cls):
     pattern = random_pattern(rng, cls)
     glare = pattern.pop("_glare", 0.0)
     # Neighbour digits, visible when the install-time box is loose.
+    cell = None
     for dx, pat in ((-(w + spacing), None), (0, pattern), (w + spacing, None)):
         if pat is None:
+            if not neighbours:
+                continue
             pat = random_pattern(rng, int(rng.integers(11)))
         polys = segment_polys(w, h, t, gap, slant)
+        if dx == 0:
+            pts_all = np.concatenate(list(polys.values())) + (ox, oy)
+            cell = np.array([[pts_all[:, 0].min(), pts_all[:, 1].min()],
+                             [pts_all[:, 0].max(), pts_all[:, 1].min()],
+                             [pts_all[:, 0].max(), pts_all[:, 1].max()],
+                             [pts_all[:, 0].min(), pts_all[:, 1].max()]], np.float32)
         for s, poly in polys.items():
             level = pat.get(s, 0.0)
             val = ghost + (fg - ghost) * level
@@ -137,11 +156,14 @@ def render(rng, cls):
         glow = cv2.GaussianBlur(canvas, (0, 0), rng.uniform(2, 6))
         canvas = np.maximum(canvas, bg + (glow - bg) * rng.uniform(0.3, 1.0))
 
-    canvas = augment(rng, canvas, glare)
-    return normalize(canvas)
+    canvas, m = augment(rng, canvas, glare, return_matrix=True)
+    moved = cell @ m[:, :2].T + m[:, 2]
+    x0, y0 = moved.min(axis=0)
+    x1, y1 = moved.max(axis=0)
+    return canvas, (float(x0), float(y0), float(x1 - x0), float(y1 - y0))
 
 
-def augment(rng, img, forced_glare=0.0):
+def augment(rng, img, forced_glare=0.0, return_matrix=False):
     h, w = img.shape
     # Small rotation, scale and shear from an imperfect mount.
     m = cv2.getRotationMatrix2D((w / 2, h / 2), rng.uniform(-4, 4), rng.uniform(0.92, 1.08))
@@ -166,7 +188,8 @@ def augment(rng, img, forced_glare=0.0):
     img = np.clip(img, 0, 255)
     gamma = rng.uniform(0.7, 1.4)
     img = 255 * (img / 255) ** gamma
-    return img.astype(np.uint8)
+    img = img.astype(np.uint8)
+    return (img, m) if return_matrix else img
 
 
 def class_weights():
