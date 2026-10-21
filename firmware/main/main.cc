@@ -1,3 +1,5 @@
+#include <cstdlib>
+#include <cstring>
 #include <mutex>
 
 #include "app.h"
@@ -5,6 +7,7 @@
 #include "esp_log.h"
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
+#include "img_converters.h"
 #include "freertos/task.h"
 #include "net.h"
 #include "nvs_flash.h"
@@ -51,6 +54,39 @@ static void reading_task(void *) {
   }
 }
 
+// Sends the camera view so the server can detect the digit zones. Once after MQTT connects, then
+// every CONFIG_METER_IMAGE_INTERVAL_MIN minutes (0 = once only).
+static void image_task(void *) {
+  if (strlen(CONFIG_METER_MQTT_URI) == 0) vTaskDelete(nullptr);
+  bool sent_once = false;
+  while (true) {
+    if (!mqtt_is_connected()) {  // nothing to send to yet; do not fire the flash for nothing
+      vTaskDelay(pdMS_TO_TICKS(5000));
+      continue;
+    }
+    camera_fb_t *fb = camera_capture(!app_config().led_display);
+    uint8_t *jpg = nullptr;
+    size_t len = 0;
+    bool ok = fb && frame2jpg(fb, 70, &jpg, &len);
+    if (fb) camera_release(fb);
+    if (ok && mqtt_publish_image(jpg, len)) {
+      ESP_LOGI(TAG, "published image, %u bytes", (unsigned)len);
+      sent_once = true;
+    }
+    free(jpg);
+    if (sent_once && CONFIG_METER_IMAGE_INTERVAL_MIN == 0) break;
+    // Retry soon until the first image is out, then follow the interval.
+    // Wait in one-minute steps: minutes * 60000 ms * tick rate overflows 32 bits above ~715 min.
+    int minutes = sent_once ? CONFIG_METER_IMAGE_INTERVAL_MIN : 0;
+    if (minutes == 0) {
+      vTaskDelay(pdMS_TO_TICKS(15000));
+    } else {
+      for (int i = 0; i < minutes; i++) vTaskDelay(pdMS_TO_TICKS(60000));
+    }
+  }
+  vTaskDelete(nullptr);
+}
+
 extern "C" void app_main() {
   esp_err_t err = nvs_flash_init();
   if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -71,4 +107,5 @@ extern "C" void app_main() {
   web_start();
 
   xTaskCreatePinnedToCore(reading_task, "reading", 8192, nullptr, 5, nullptr, 1);
+  xTaskCreatePinnedToCore(image_task, "image", 6144, nullptr, 3, nullptr, 1);
 }

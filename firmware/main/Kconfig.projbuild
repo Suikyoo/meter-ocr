@@ -21,6 +21,14 @@ menu "Meter OCR"
             Topics are <prefix>/<device-id>/status and <prefix>/<device-id>/reading.
             The device ID is "meter-" followed by the WiFi MAC address in hex.
 
+    config METER_IMAGE_INTERVAL_MIN
+        int "Minutes between camera images sent to the server (0 = once after boot)"
+        range 0 1440
+        default 60
+        help
+            The image is published retained to <prefix>/<device-id>/image. The server uses it to
+            detect the digit zones.
+
     config METER_FLASH_GPIO
         int "Flash LED GPIO (-1 = none)"
         range -1 48

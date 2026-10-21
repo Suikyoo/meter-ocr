@@ -1,4 +1,5 @@
 """SQLite schema, writes, and read queries."""
+import json
 import sqlite3
 
 from .consumption import consumption_delta, hour_floor
@@ -25,6 +26,19 @@ CREATE TABLE IF NOT EXISTS readings (
     min_conf REAL
 );
 CREATE INDEX IF NOT EXISTS readings_device_ts ON readings (device_id, ts);
+CREATE TABLE IF NOT EXISTS device_images (
+    device_id TEXT PRIMARY KEY,
+    ts INTEGER NOT NULL,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS device_zones (
+    device_id TEXT PRIMARY KEY,
+    detected_at INTEGER NOT NULL,
+    image_ts INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    boxes TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS hourly (
     device_id TEXT NOT NULL,
     hour_ts INTEGER NOT NULL,
@@ -136,3 +150,36 @@ def has_reset(conn, device_id: str, start_ts: int, end_ts: int) -> bool:
         "AND ts >= ? AND ts < ? LIMIT 1",
         (device_id, start_ts, end_ts)).fetchone()
     return row is not None
+
+
+def save_image(conn, device_id: str, ts: int, width: int, height: int,
+               bump_last_seen: bool = True) -> None:
+    with conn:
+        _touch_device(conn, device_id, ts, bump_last_seen=bump_last_seen)
+        conn.execute(
+            "INSERT INTO device_images (device_id, ts, width, height) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(device_id) DO UPDATE SET ts = excluded.ts, width = excluded.width, "
+            "height = excluded.height",
+            (device_id, ts, width, height))
+
+
+def get_image(conn, device_id: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM device_images WHERE device_id = ?",
+                        (device_id,)).fetchone()
+
+
+def save_zones(conn, device_id: str, detected_at: int, image_ts: int, model: str,
+                boxes: list) -> None:
+    payload = json.dumps([[b.x, b.y, b.w, b.h, b.conf] for b in boxes])
+    with conn:
+        conn.execute(
+            "INSERT INTO device_zones (device_id, detected_at, image_ts, model, boxes) "
+            "VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(device_id) DO UPDATE SET detected_at = excluded.detected_at, "
+            "image_ts = excluded.image_ts, model = excluded.model, boxes = excluded.boxes",
+            (device_id, detected_at, image_ts, model, payload))
+
+
+def get_zones(conn, device_id: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM device_zones WHERE device_id = ?",
+                        (device_id,)).fetchone()

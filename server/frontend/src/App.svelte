@@ -11,12 +11,18 @@
     return () => window.removeEventListener('hashchange', onChange)
   })
 
-  const deviceId = $derived(hash.startsWith(PREFIX) ? decodeURIComponent(hash.slice(PREFIX.length)) : null)
+  // #/device/<id> is the usage tab, #/device/<id>/zones the zones tab.
+  const route = $derived.by(() => {
+    if (!hash.startsWith(PREFIX)) return null
+    const rest = hash.slice(PREFIX.length)
+    const zones = rest.endsWith('/zones')
+    return { id: decodeURIComponent(zones ? rest.slice(0, -'/zones'.length) : rest), tab: zones ? 'zones' : 'usage' }
+  })
 </script>
 
-{#if deviceId}
-  {#key deviceId}
-    <DevicePage id={deviceId} />
+{#if route}
+  {#key route.id}
+    <DevicePage id={route.id} tab={route.tab} />
   {/key}
 {:else}
   <DeviceList />

@@ -4,8 +4,9 @@
   import { poll } from '../lib/poll.js'
   import BarChart from '../lib/BarChart.svelte'
   import StatusBadge from '../lib/StatusBadge.svelte'
+  import ZonesTab from './ZonesTab.svelte'
 
-  let { id } = $props()
+  let { id, tab = 'usage' } = $props()
 
   const PERIODS = [['hour', 'Hourly'], ['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly'], ['year', 'Yearly']]
 
@@ -49,6 +50,17 @@
   <h1>{device?.name ?? id}</h1>
   {#if device}<StatusBadge online={device.online} />{/if}
 </header>
+<nav class="tabs" aria-label="Device sections">
+  <a href="#/device/{encodeURIComponent(id)}" aria-current={tab === 'usage' ? 'page' : undefined}
+     class:active={tab === 'usage'}>Usage</a>
+  <a href="#/device/{encodeURIComponent(id)}/zones" aria-current={tab === 'zones' ? 'page' : undefined}
+     class:active={tab === 'zones'}>Zones</a>
+</nav>
+{#if tab === 'zones'}
+  <main>
+    <ZonesTab {id} />
+  </main>
+{:else}
 {#if error}
   <div class="banner" role="alert">Couldn't load. <button onclick={load}>Retry</button></div>
 {/if}
@@ -96,3 +108,4 @@
     <div class="skeleton block"></div>
   {/if}
 </main>
+{/if}

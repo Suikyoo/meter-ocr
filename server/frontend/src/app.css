@@ -174,3 +174,47 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
 }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Tabs: sections of one device, ruled like the period index but full width. */
+.tabs {
+  display: flex; max-width: 640px; margin: 0 auto; padding: 0 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.tabs a {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  color: var(--ink-soft); font-weight: 500; text-decoration: none;
+  border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.tabs a:hover { color: var(--ink); }
+.tabs a.active { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+
+/* Zones: the photo is a framed plate, boxes are drawn over it in vermilion. */
+.photo-plate { padding: 8px; }
+.photo-block { height: 280px; margin-top: 18px; }
+.caption { margin: 14px 0 0; color: var(--ink-soft); font-size: 0.9375rem; }
+.notice h2 { margin: 0; font-size: 1.125rem; font-weight: 700; }
+.notice p { margin: 8px 0 0; color: var(--ink-soft); line-height: 1.5; }
+.actions { margin-top: 14px; }
+.action {
+  min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); background: transparent;
+  font-weight: 600; cursor: pointer;
+}
+.action:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+.action:disabled { color: var(--ink-soft); border-color: var(--rule); cursor: default; }
+.section-head {
+  margin: 26px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--ink);
+  font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.02em;
+}
+.zone-list { list-style: none; margin: 0; padding: 0; }
+.zone-list li {
+  display: grid; grid-template-columns: 2rem 1fr auto; align-items: baseline; gap: 12px;
+  min-height: 48px; padding: 12px 0; border-bottom: 1px solid var(--rule);
+}
+.zone-list .idx { font-size: 1.125rem; font-weight: 700; }
+.zone-list .dims { color: var(--ink-soft); font-size: 0.9375rem; }
+.zone-list .conf { font-weight: 700; }
