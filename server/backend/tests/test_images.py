@@ -107,3 +107,27 @@ def test_retained_new_image_stored_without_bumping_last_seen(conn, image_dir):
     assert handle_image(conn, image_dir, "meter-a", jpeg(32, 24), 9000, retained=True) is True
     assert db.get_image(conn, "meter-a")["width"] == 32
     assert db.get_device(conn, "meter-a")["last_seen"] == 1000
+
+
+def jpeg_with_declared_size(w, h):
+    """A valid small JPEG whose SOF header claims a huge size: decoding it would allocate a lot."""
+    data = bytearray(jpeg(16, 16))
+    i = data.index(b"\xff\xc0") + 5  # SOF0: marker, length(2), precision(1), then height, width
+    data[i:i + 2] = h.to_bytes(2, "big")
+    data[i + 2:i + 4] = w.to_bytes(2, "big")
+    return bytes(data)
+
+
+def test_jpeg_size_reads_header():
+    from app.ingest import jpeg_size
+    assert jpeg_size(jpeg(64, 48)) == (64, 48)
+    assert jpeg_size(b"not a jpeg") is None
+
+
+def test_huge_declared_size_dropped_before_decode(conn, image_dir, monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("decoded an oversized image")
+    monkeypatch.setattr(ingest.cv2, "imdecode", boom)
+    payload = jpeg_with_declared_size(20000, 20000)
+    assert handle_image(conn, image_dir, "meter-a", payload, 1000) is False
+    assert db.get_image(conn, "meter-a") is None

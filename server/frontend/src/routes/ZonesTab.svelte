@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from 'svelte'
   import { fetchZones, imageUrl, redetectZones } from '../lib/api.js'
   import { since } from '../lib/format.js'
   import { poll } from '../lib/poll.js'
@@ -14,7 +15,7 @@
   let now = $state(Date.now())
 
   async function load() {
-    if (busy) return
+    if (untrack(() => busy)) return // a poll must not restart because a re-detect started
     try {
       zones = await fetchZones(id)
       error = false
@@ -53,8 +54,11 @@
 {#if zones}
   {#if image}
     <section class="plate photo-plate">
-      <ZoneOverlay {image} boxes={zones.boxes}
-                   alt="Meter photo with {count} marked digit {count === 1 ? 'zone' : 'zones'}" />
+      <!-- keyed on the photo: a new photo gets a fresh overlay, so boxes never sit on the old one -->
+      {#key image.src}
+        <ZoneOverlay {image} boxes={zones.boxes}
+                     alt="Meter photo with {count} marked digit {count === 1 ? 'zone' : 'zones'}" />
+      {/key}
     </section>
     <p class="caption">
       {#if zones.status === 'ok'}

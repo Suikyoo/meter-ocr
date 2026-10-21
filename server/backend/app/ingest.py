@@ -28,11 +28,29 @@ def parse_topic(prefix: str, topic: str) -> tuple[str, str] | None:
 
 
 MAX_IMAGE_BYTES = 1 << 20
+MAX_IMAGE_PIXELS = 4096 * 4096  # decoding allocates width * height bytes or more
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 
 
 def is_safe_device_id(device_id: str) -> bool:
     return bool(_SAFE_ID.fullmatch(device_id))
+
+
+def jpeg_size(payload: bytes) -> tuple[int, int] | None:
+    """Width and height from the JPEG's frame header, without decoding. None if not found."""
+    i = 2
+    while i + 9 < len(payload):
+        if payload[i] != 0xFF:
+            return None
+        marker = payload[i + 1]
+        if marker == 0xFF:
+            i += 1
+            continue
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            return (int.from_bytes(payload[i + 7:i + 9], "big"),
+                    int.from_bytes(payload[i + 5:i + 7], "big"))
+        i += 2 + int.from_bytes(payload[i + 2:i + 4], "big")
+    return None
 
 
 def image_path(image_dir: str, device_id: str) -> str:
@@ -50,6 +68,11 @@ def handle_image(conn, image_dir: str, device_id: str, payload: bytes, now: int,
     if len(payload) > MAX_IMAGE_BYTES or payload[:2] != b"\xff\xd8":
         log.warning("dropping image from %s: not a JPEG within %d bytes", device_id,
                     MAX_IMAGE_BYTES)
+        return False
+    size = jpeg_size(payload)
+    if size is None or size[0] * size[1] > MAX_IMAGE_PIXELS:
+        log.warning("dropping image from %s: unreadable or oversized frame header %s", device_id,
+                    size)
         return False
     img = cv2.imdecode(np.frombuffer(payload, np.uint8), cv2.IMREAD_GRAYSCALE)
     if img is None:

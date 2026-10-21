@@ -16,25 +16,27 @@ import cv2
 import numpy as np
 
 
-def _index_images(root: str) -> dict[str, str]:
-    found = {}
+def _index_images(root: str) -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {}
     for dirpath, _, names in os.walk(root):
         for name in names:
-            found.setdefault(name.lower(), os.path.join(dirpath, name))
+            found.setdefault(name.lower(), []).append(os.path.join(dirpath, name))
     return found
 
 
-def _resolve(file_name: str, files: dict[str, str]) -> str | None:
+def _resolve(file_name: str, files: dict[str, list[str]]) -> str | None:
     """Find the image file for a COCO `file_name`. Labelbox exports name images by URL, ending in
-    `-<n>.jpg`; those match a raw photo named `<n>.<ext>`."""
+    `-<n>.jpg`; those match a raw photo named `<n>.<ext>`. A name that matches files in more than
+    one folder is an error, since the wrong photo could be paired with the labels."""
     base = os.path.basename(file_name).lower()
-    if base in files:
-        return files[base]
-    m = re.search(r"-(\d+)\.\w+$", file_name)
-    if m:
-        stem = m.group(1)
-        return next((p for n, p in files.items() if os.path.splitext(n)[0] == stem), None)
-    return None
+    found = files.get(base)
+    if not found:
+        m = re.search(r"-(\d+)\.\w+$", file_name)
+        found = [p for n, ps in files.items() if m and os.path.splitext(n)[0] == m.group(1)
+                 for p in ps]
+    if len(found) > 1:
+        raise ValueError(f"{file_name} matches more than one file: {', '.join(found)}")
+    return found[0] if found else None
 
 
 def convert(images_dir: str, annotations: str, out_dir: str, categories: list[str] | None = None,

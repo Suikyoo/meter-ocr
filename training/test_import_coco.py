@@ -79,3 +79,13 @@ def test_labelbox_url_names_map_to_numbered_files(tmp_path):
         os.rename(os.path.join(images, f"img{im['id']}.jpg"), os.path.join(images, f"{n}.JPG"))
     open(ann, "w").write(json.dumps(data))
     assert convert(images, ann, str(tmp_path / "out"), categories=["digit"]) == 2
+
+
+def test_same_file_name_in_two_folders_is_rejected(tmp_path):
+    import pytest
+    images, ann = make_coco(tmp_path, n_images=1)
+    other = os.path.join(images, "other")
+    os.makedirs(other)
+    cv2.imwrite(os.path.join(other, "img0.jpg"), np.full((100, 200, 3), 10, np.uint8))
+    with pytest.raises(ValueError, match="more than one"):
+        convert(images, ann, str(tmp_path / "out"), categories=["digit"])
