@@ -57,3 +57,12 @@ def test_order_empty():
 def test_detector_missing_model_raises(tmp_path):
     with pytest.raises(FileNotFoundError):
         Detector(str(tmp_path / "nope.onnx"))
+
+
+def test_order_two_rows_of_equal_size_does_not_warn():
+    import warnings
+    boxes = [box(100 + 40 * i, 100) for i in range(3)] + [box(100 + 40 * i, 300) for i in range(3)]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        kept = order_boxes(boxes)
+    assert len(kept) in (0, 3)

@@ -38,10 +38,10 @@ def order_boxes(boxes: list[Box]) -> list[Box]:
     """Keep the main row of similar-sized boxes and sort it left to right."""
     if not boxes:
         return []
-    centers = np.array([b.y + b.h / 2 for b in boxes])
-    heights = np.array([b.h for b in boxes])
-    row = [b for b, c in zip(boxes, centers)
-           if abs(c - np.median(centers)) <= 0.6 * np.median(heights)]
+    tol = 0.6 * float(np.median([b.h for b in boxes]))
+    # The main row is the one that lines up the most boxes; ties go to the more confident row.
+    rows = [[o for o in boxes if abs((o.y + o.h / 2) - (b.y + b.h / 2)) <= tol] for b in boxes]
+    row = max(rows, key=lambda r: (len(r), sum(o.conf for o in r)))
     med_h = float(np.median([b.h for b in row]))
     row = [b for b in row if 0.5 * med_h <= b.h <= 2 * med_h]
     return sorted(row, key=lambda b: b.x)
