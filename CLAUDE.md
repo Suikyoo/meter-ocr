@@ -19,4 +19,8 @@ the licence, and a note of any changes. Rules for every session:
 Do not use Roboflow Universe datasets (user decision). Prefer sources such as Mendeley Data or
 Hugging Face, after the licence check above.
 
-Datasets in use or approved: none yet.
+Datasets in use or approved:
+
+- YUVA EB (Mendeley Data, doi:10.17632/fnn44p4mj8.1), CC0 1.0, boxes are per digit. Downloaded to
+  `data/detect/raw` (git-ignored), converted with `training/import_coco.py`, which maps the Labelbox
+  URL file names to the numbered raw photos.

@@ -1,4 +1,5 @@
 import json
+import os
 
 import cv2
 import numpy as np
@@ -67,3 +68,14 @@ def test_images_written_gray_and_downscaled(tmp_path):
     assert img.ndim == 2 and max(img.shape) == 100
     line = next((out / "labels").rglob("*.txt")).read_text().strip()
     assert line == "0 0.200000 0.500000 0.200000 0.800000"
+
+
+def test_labelbox_url_names_map_to_numbered_files(tmp_path):
+    images, ann = make_coco(tmp_path, n_images=2)
+    data = json.loads(open(ann).read())
+    for im in data["images"]:
+        n = im["id"] + 1
+        im["file_name"] = f"https://storage.example.com/bucket%2Fabc-{n}.jpg"
+        os.rename(os.path.join(images, f"img{im['id']}.jpg"), os.path.join(images, f"{n}.JPG"))
+    open(ann, "w").write(json.dumps(data))
+    assert convert(images, ann, str(tmp_path / "out"), categories=["digit"]) == 2

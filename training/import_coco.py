@@ -10,6 +10,7 @@ to the attribution list in README.md before using it (see CLAUDE.md).
 import argparse
 import json
 import os
+import re
 
 import cv2
 import numpy as np
@@ -21,6 +22,19 @@ def _index_images(root: str) -> dict[str, str]:
         for name in names:
             found.setdefault(name.lower(), os.path.join(dirpath, name))
     return found
+
+
+def _resolve(file_name: str, files: dict[str, str]) -> str | None:
+    """Find the image file for a COCO `file_name`. Labelbox exports name images by URL, ending in
+    `-<n>.jpg`; those match a raw photo named `<n>.<ext>`."""
+    base = os.path.basename(file_name).lower()
+    if base in files:
+        return files[base]
+    m = re.search(r"-(\d+)\.\w+$", file_name)
+    if m:
+        stem = m.group(1)
+        return next((p for n, p in files.items() if os.path.splitext(n)[0] == stem), None)
+    return None
 
 
 def convert(images_dir: str, annotations: str, out_dir: str, categories: list[str] | None = None,
@@ -39,8 +53,8 @@ def convert(images_dir: str, annotations: str, out_dir: str, categories: list[st
             boxes.setdefault(a["image_id"], []).append(a["bbox"])
 
     files = _index_images(images_dir)
-    kept = [im for im in coco["images"]
-            if im["id"] in boxes and os.path.basename(im["file_name"]).lower() in files]
+    paths = {im["id"]: _resolve(im["file_name"], files) for im in coco["images"]}
+    kept = [im for im in coco["images"] if im["id"] in boxes and paths[im["id"]]]
     order = np.random.default_rng(seed).permutation(len(kept))
     n_val = round(len(kept) * val_fraction)
     val_ids = {kept[i]["id"] for i in order[:n_val]}
@@ -50,11 +64,10 @@ def convert(images_dir: str, annotations: str, out_dir: str, categories: list[st
         os.makedirs(os.path.join(out_dir, "labels", split), exist_ok=True)
     for im in kept:
         split = "val" if im["id"] in val_ids else "train"
-        name = os.path.basename(im["file_name"])
-        stem = os.path.splitext(name)[0]
-        img = cv2.imread(files[name.lower()], cv2.IMREAD_GRAYSCALE)
+        stem = os.path.splitext(os.path.basename(paths[im["id"]]))[0]
+        img = cv2.imread(paths[im["id"]], cv2.IMREAD_GRAYSCALE)
         if img is None:
-            raise ValueError(f"cannot read {files[name.lower()]}")
+            raise ValueError(f"cannot read {paths[im['id']]}")
         if max_side and max(img.shape) > max_side:
             k = max_side / max(img.shape)
             img = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
