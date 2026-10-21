@@ -39,9 +39,11 @@ def image_path(image_dir: str, device_id: str) -> str:
     return os.path.join(image_dir, f"{device_id}.jpg")
 
 
-def handle_image(conn, image_dir: str, device_id: str, payload: bytes, now: int) -> bool:
+def handle_image(conn, image_dir: str, device_id: str, payload: bytes, now: int,
+                 retained: bool = False) -> bool:
     """Store a device JPEG. Anything that is not a decodable JPEG is dropped and the previous
-    image stays."""
+    image stays. A retained message is the broker replaying an old image on (re)connect: it is
+    skipped when it is the stored image, and never counts as the device being seen now."""
     if not is_safe_device_id(device_id):
         log.warning("dropping image: unsafe device id %r", device_id)
         return False
@@ -55,11 +57,15 @@ def handle_image(conn, image_dir: str, device_id: str, payload: bytes, now: int)
         return False
     os.makedirs(image_dir, exist_ok=True)
     path = image_path(image_dir, device_id)
+    if retained and os.path.isfile(path):
+        with open(path, "rb") as f:
+            if f.read() == payload:
+                return False
     tmp = path + ".tmp"
     with open(tmp, "wb") as f:
         f.write(payload)
     os.replace(tmp, path)
-    db.save_image(conn, device_id, now, img.shape[1], img.shape[0])
+    db.save_image(conn, device_id, now, img.shape[1], img.shape[0], bump_last_seen=not retained)
     return True
 
 
@@ -80,7 +86,8 @@ def handle_message(conn, prefix: str, topic: str, payload: bytes, now: int,
         return False
     device_id, kind = parsed
     if kind == "image":
-        return image_dir is not None and handle_image(conn, image_dir, device_id, payload, now)
+        return image_dir is not None and handle_image(conn, image_dir, device_id, payload, now,
+                                                      retained)
     try:
         data = json.loads(payload, parse_constant=_reject_constant)
     except ValueError:

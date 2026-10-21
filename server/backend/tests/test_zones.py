@@ -158,3 +158,30 @@ def test_on_image_triggers_detection(tmp_path):
         assert db.get_zones(conn, "meter-b") is not None
         conn.close()
     assert det.calls == 1
+
+
+class BrokenDetector:
+    name = "broken.onnx"
+
+    def detect(self, image):
+        raise ValueError("bad model output")
+
+
+def test_detector_failure_gives_no_model_with_image(tmp_path):
+    c, _, _ = make_client(tmp_path, BrokenDetector())
+    with c:
+        get = c.get("/api/devices/meter-b/zones")
+        post = c.post("/api/devices/meter-b/zones/detect")
+    for r in (get, post):
+        assert r.status_code == 200
+        assert r.json()["status"] == "no_model"
+        assert r.json()["image"]["width"] == 80
+
+
+def test_no_detector_hides_stored_zones_consistently(tmp_path):
+    c, app, path = make_client(tmp_path, FakeDetector(BOXES))
+    with c:
+        assert c.get("/api/devices/meter-b/zones").json()["status"] == "ok"
+        app.state.detector = None
+        assert c.get("/api/devices/meter-b/zones").json()["status"] == "no_model"
+        assert c.post("/api/devices/meter-b/zones/detect").json()["status"] == "no_model"

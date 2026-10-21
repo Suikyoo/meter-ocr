@@ -103,7 +103,7 @@ The prefix is set in menuconfig (default `meter`).
 | `meter/<id>/status` | yes | `{"online":true,"ip":"192.168.1.42"}`, sent on every connect |
 | `meter/<id>/status` | yes | `{"online":false}`, the last will, sent by the broker about 45 s after the device drops |
 | `meter/<id>/reading` | no | `{"ok":true,"status":"ok","raw":"0012345","value":1234.5,"min_conf":0.97,"dx":1,"dy":0,"uptime_s":3600}` |
-| `meter/<id>/image` | yes | JPEG of the camera view (QoS 1), sent after each MQTT connect and every `METER_IMAGE_INTERVAL_MIN` minutes (default 60, 0 = once). The server detects digit zones from it. |
+| `meter/<id>/image` | yes | JPEG of the camera view (QoS 1), sent once after the first MQTT connect following boot, then every `METER_IMAGE_INTERVAL_MIN` minutes (default 60, 0 = once). The server detects digit zones from it. |
 
 `value` is present only when `ok` is true. `ok` is true for status `ok` and `reset`.
 

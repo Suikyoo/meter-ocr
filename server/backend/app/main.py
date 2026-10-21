@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from datetime import datetime
 
+import numpy as np
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
@@ -26,7 +27,9 @@ def load_detector(path: str | None) -> Detector | None:
     if not path:
         return None
     try:
-        return Detector(path)
+        detector = Detector(path)
+        detector.detect(np.zeros((64, 64, 3), np.uint8))  # a model that cannot run is not loaded
+        return detector
     except Exception:
         log.exception("cannot load detector model %s; zone detection is off", path)
         return None

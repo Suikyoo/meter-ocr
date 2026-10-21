@@ -1,5 +1,6 @@
 """JSON API."""
 import json
+import logging
 import os
 from datetime import date, datetime
 from typing import Literal
@@ -13,6 +14,7 @@ from .detect import Box
 from .ingest import image_path
 from .zones import run_detection
 
+log = logging.getLogger(__name__)
 router = APIRouter()
 UNIT = "kWh"
 Period = Literal["hour", "day", "week", "month", "year"]
@@ -118,14 +120,20 @@ def _zones_response(request: Request, conn, device_id: str, force: bool) -> dict
     image = db.get_image(conn, device_id)
     if image is None:
         return _zones_body(conn, tz, "no_image", None, None)
+    detector = request.app.state.detector
+    if detector is None:
+        return _zones_body(conn, tz, "no_model", image, None)
     zones = db.get_zones(conn, device_id)
     current = zones is not None and zones["image_ts"] == image["ts"]
     if not current or force:
-        detector = request.app.state.detector
-        if detector is None:
+        try:
+            boxes = run_detection(conn, detector, request.app.state.settings.image_dir,
+                                  device_id, int(request.app.state.clock().timestamp()))
+        except Exception:
+            # A model that loads but cannot run must not break the page; the photo still shows.
+            log.exception("zone detection failed for %s", device_id)
             return _zones_body(conn, tz, "no_model", image, None)
-        if run_detection(conn, detector, request.app.state.settings.image_dir, device_id,
-                         int(request.app.state.clock().timestamp())) is None:
+        if boxes is None:
             return _zones_body(conn, tz, "no_image", None, None)
         zones = db.get_zones(conn, device_id)
     status = "ok" if json.loads(zones["boxes"]) else "none_found"

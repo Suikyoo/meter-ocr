@@ -92,3 +92,18 @@ def test_on_image_callback_called_only_when_stored(conn, image_dir):
     assert seen == []
     m._on_message(None, None, msg(jpeg()))
     assert seen == ["meter-a"]
+
+
+def test_retained_replay_of_same_image_changes_nothing(conn, image_dir):
+    handle_image(conn, image_dir, "meter-a", jpeg(64, 48), 1000)
+    seen_before = db.get_device(conn, "meter-a")["last_seen"]
+    assert handle_image(conn, image_dir, "meter-a", jpeg(64, 48), 9000, retained=True) is False
+    assert db.get_image(conn, "meter-a")["ts"] == 1000
+    assert db.get_device(conn, "meter-a")["last_seen"] == seen_before
+
+
+def test_retained_new_image_stored_without_bumping_last_seen(conn, image_dir):
+    handle_image(conn, image_dir, "meter-a", jpeg(64, 48), 1000)
+    assert handle_image(conn, image_dir, "meter-a", jpeg(32, 24), 9000, retained=True) is True
+    assert db.get_image(conn, "meter-a")["width"] == 32
+    assert db.get_device(conn, "meter-a")["last_seen"] == 1000

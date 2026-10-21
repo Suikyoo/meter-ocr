@@ -76,8 +76,13 @@ static void image_task(void *) {
     free(jpg);
     if (sent_once && CONFIG_METER_IMAGE_INTERVAL_MIN == 0) break;
     // Retry soon until the first image is out, then follow the interval.
+    // Wait in one-minute steps: minutes * 60000 ms * tick rate overflows 32 bits above ~715 min.
     int minutes = sent_once ? CONFIG_METER_IMAGE_INTERVAL_MIN : 0;
-    vTaskDelay(pdMS_TO_TICKS(minutes == 0 ? 15000 : minutes * 60 * 1000));
+    if (minutes == 0) {
+      vTaskDelay(pdMS_TO_TICKS(15000));
+    } else {
+      for (int i = 0; i < minutes; i++) vTaskDelay(pdMS_TO_TICKS(60000));
+    }
   }
   vTaskDelete(nullptr);
 }

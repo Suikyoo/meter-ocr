@@ -152,9 +152,10 @@ def has_reset(conn, device_id: str, start_ts: int, end_ts: int) -> bool:
     return row is not None
 
 
-def save_image(conn, device_id: str, ts: int, width: int, height: int) -> None:
+def save_image(conn, device_id: str, ts: int, width: int, height: int,
+               bump_last_seen: bool = True) -> None:
     with conn:
-        _touch_device(conn, device_id, ts)
+        _touch_device(conn, device_id, ts, bump_last_seen=bump_last_seen)
         conn.execute(
             "INSERT INTO device_images (device_id, ts, width, height) VALUES (?, ?, ?, ?) "
             "ON CONFLICT(device_id) DO UPDATE SET ts = excluded.ts, width = excluded.width, "
