@@ -10,8 +10,8 @@ to the attribution list in README.md before using it (see CLAUDE.md).
 import argparse
 import json
 import os
-import shutil
 
+import cv2
 import numpy as np
 
 
@@ -19,13 +19,17 @@ def _index_images(root: str) -> dict[str, str]:
     found = {}
     for dirpath, _, names in os.walk(root):
         for name in names:
-            found.setdefault(name, os.path.join(dirpath, name))
+            found.setdefault(name.lower(), os.path.join(dirpath, name))
     return found
 
 
 def convert(images_dir: str, annotations: str, out_dir: str, categories: list[str] | None = None,
-            val_fraction: float = 0.15, seed: int = 0) -> int:
-    """Write the YOLO dataset and return how many images were kept."""
+            val_fraction: float = 0.15, seed: int = 0, max_side: int | None = 1280) -> int:
+    """Write the YOLO dataset and return how many images were kept.
+
+    Images are written as grayscale JPEG (the device sends grayscale) with the longer side at most
+    `max_side`. Boxes are normalised, so the downscale does not touch the labels.
+    """
     with open(annotations) as f:
         coco = json.load(f)
     wanted = {c["id"] for c in coco["categories"] if categories is None or c["name"] in categories}
@@ -36,7 +40,7 @@ def convert(images_dir: str, annotations: str, out_dir: str, categories: list[st
 
     files = _index_images(images_dir)
     kept = [im for im in coco["images"]
-            if im["id"] in boxes and os.path.basename(im["file_name"]) in files]
+            if im["id"] in boxes and os.path.basename(im["file_name"]).lower() in files]
     order = np.random.default_rng(seed).permutation(len(kept))
     n_val = round(len(kept) * val_fraction)
     val_ids = {kept[i]["id"] for i in order[:n_val]}
@@ -48,7 +52,14 @@ def convert(images_dir: str, annotations: str, out_dir: str, categories: list[st
         split = "val" if im["id"] in val_ids else "train"
         name = os.path.basename(im["file_name"])
         stem = os.path.splitext(name)[0]
-        shutil.copy(files[name], os.path.join(out_dir, "images", split, name))
+        img = cv2.imread(files[name.lower()], cv2.IMREAD_GRAYSCALE)
+        if img is None:
+            raise ValueError(f"cannot read {files[name.lower()]}")
+        if max_side and max(img.shape) > max_side:
+            k = max_side / max(img.shape)
+            img = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+        cv2.imwrite(os.path.join(out_dir, "images", split, stem + ".jpg"), img,
+                    [cv2.IMWRITE_JPEG_QUALITY, 92])
         w, h = im["width"], im["height"]
         with open(os.path.join(out_dir, "labels", split, stem + ".txt"), "w") as f:
             for x, y, bw, bh in boxes[im["id"]]:

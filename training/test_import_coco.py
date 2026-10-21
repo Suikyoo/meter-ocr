@@ -57,3 +57,13 @@ def test_images_without_boxes_are_skipped(tmp_path):
     data["annotations"] = [a for a in data["annotations"] if a["image_id"] != 0]
     open(ann, "w").write(json.dumps(data))
     assert convert(images, ann, str(tmp_path / "out"), categories=["digit"]) == 3
+
+
+def test_images_written_gray_and_downscaled(tmp_path):
+    images, ann = make_coco(tmp_path, n_images=2)
+    out = tmp_path / "out"
+    convert(images, ann, str(out), categories=["digit"], val_fraction=0.0, max_side=100)
+    img = cv2.imread(str(next((out / "images" / "train").iterdir())), cv2.IMREAD_UNCHANGED)
+    assert img.ndim == 2 and max(img.shape) == 100
+    line = next((out / "labels").rglob("*.txt")).read_text().strip()
+    assert line == "0 0.200000 0.500000 0.200000 0.800000"
