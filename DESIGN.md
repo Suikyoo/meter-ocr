@@ -42,6 +42,10 @@ Literata (serif), loaded from Google Fonts, weights 400 to 700. Every number use
 - **Period index**: text tabs with a selected underline. Scrolls sideways on narrow screens.
 - **Window nav**: printed arrows around the window label. Disabled arrows drop to the rule color.
 - **Chart**: Chart.js bars in `--plate-ink`, square ends, ink baseline, hairline grid.
+- **Tabs**: full-width text links under the head (Usage, Zones), 1px rule below, selected one bold with a 3px ink underline.
+- **Zone photo**: the meter photo inside a plate. Digit boxes are 2px vermilion hairlines drawn in an SVG over the photo, so they scale with it. Each box has a square vermilion number badge on its top-left corner, paper-colored numeral, placed inside the box when there is no room above.
+- **Zone list**: ruled rows, number, size and position in the photo, confidence as a whole percent. Order is left to right, the same as the badges.
+- **Notice plate**: the empty states (no photo, no model, no digits found) reuse the plate with a bold title and a muted explanation.
 
 ## Motion
 
