@@ -10,6 +10,8 @@ class Settings:
     db_path: str
     tz: ZoneInfo
     static_dir: str | None
+    image_dir: str = "images"
+    detector_model: str | None = None
 
 
 def load_settings() -> Settings:
@@ -19,4 +21,6 @@ def load_settings() -> Settings:
         db_path=os.environ.get("DB_PATH", "meter.db"),
         tz=ZoneInfo(os.environ.get("TZ", "Asia/Manila")),
         static_dir=os.environ.get("STATIC_DIR"),
+        image_dir=os.environ.get("IMAGE_DIR", "images"),
+        detector_model=os.environ.get("DETECTOR_MODEL") or None,
     )

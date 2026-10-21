@@ -25,6 +25,12 @@ CREATE TABLE IF NOT EXISTS readings (
     min_conf REAL
 );
 CREATE INDEX IF NOT EXISTS readings_device_ts ON readings (device_id, ts);
+CREATE TABLE IF NOT EXISTS device_images (
+    device_id TEXT PRIMARY KEY,
+    ts INTEGER NOT NULL,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS hourly (
     device_id TEXT NOT NULL,
     hour_ts INTEGER NOT NULL,
@@ -136,3 +142,18 @@ def has_reset(conn, device_id: str, start_ts: int, end_ts: int) -> bool:
         "AND ts >= ? AND ts < ? LIMIT 1",
         (device_id, start_ts, end_ts)).fetchone()
     return row is not None
+
+
+def save_image(conn, device_id: str, ts: int, width: int, height: int) -> None:
+    with conn:
+        _touch_device(conn, device_id, ts)
+        conn.execute(
+            "INSERT INTO device_images (device_id, ts, width, height) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(device_id) DO UPDATE SET ts = excluded.ts, width = excluded.width, "
+            "height = excluded.height",
+            (device_id, ts, width, height))
+
+
+def get_image(conn, device_id: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM device_images WHERE device_id = ?",
+                        (device_id,)).fetchone()

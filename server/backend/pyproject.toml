@@ -7,6 +7,9 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "paho-mqtt>=2.1",
     "tzdata>=2024.1",
+    "numpy>=1.26",
+    "opencv-python-headless>=4.9",
+    "onnxruntime>=1.18",
 ]
 
 [dependency-groups]
