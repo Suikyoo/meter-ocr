@@ -5,23 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meter setup</title>
 <style>
-  body { font: 14px system-ui, sans-serif; margin: 16px; background: #f4f4f4; color: #222; }
-  h1 { font-size: 18px; margin: 0 0 12px; }
-  #stage { position: relative; display: inline-block; max-width: 100%; touch-action: none; }
+  /* LCD glass, matching the server app: reflective by day, backlit by night. No web fonts: this page runs on the device. */
+  :root {
+    --glass: #c6d2ad; --seg: #1b2316; --ink-soft: #3b4630; --rule: #a3b189;
+    --bezel: #262d21; --bezel-ink: #e8efd8; --key: #38412f; --key-edge: #1a2016; --key-line: #1a2016; --ghost: #b3c099;
+    --on-bg: #c6d2ad; --on-ink: #1b2316; --zone: #ffcf2e; --anchor: #4fd1ff;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --glass: #131c14; --seg: #d6e8a8; --ink-soft: #9db287; --rule: #2b3a2c;
+      --bezel: #090e0a; --bezel-ink: #d6e8a8; --key: #1b271c; --key-edge: #040704; --key-line: #5d7a60; --ghost: #1f2c20;
+      --on-bg: #d6e8a8; --on-ink: #131c14;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, "Segoe UI", Roboto, Arial, sans-serif; background: var(--glass); color: var(--seg); font-variant-numeric: tabular-nums; }
+  header { background: var(--bezel); color: var(--bezel-ink); padding: 12px 16px; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 16px 40px; }
+  p { color: var(--ink-soft); }
+  #stage { position: relative; display: inline-block; max-width: 100%; touch-action: none; background: var(--bezel); padding: 6px; }
   #stage img { display: block; max-width: 100%; }
-  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
-  fieldset { border: 1px solid #ccc; margin: 12px 0; padding: 8px 12px; }
-  label { display: inline-block; margin: 4px 16px 4px 0; }
-  input[type=number] { width: 80px; }
-  button { padding: 6px 12px; margin: 4px 4px 4px 0; }
-  button.active { background: #2b6cb0; color: #fff; }
-  #status { margin-left: 8px; }
-  #crops canvas { image-rendering: pixelated; width: 40px; height: 64px; margin: 2px; border: 1px solid #999; }
-  #crops div { display: inline-block; text-align: center; font-family: monospace; }
+  #stage canvas { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); cursor: crosshair; }
+  fieldset { border: 0; border-top: 2px solid var(--seg); margin: 16px 0; padding: 8px 0 0; }
+  legend { padding: 0 8px 0 0; font-weight: 700; }
+  label { display: inline-flex; flex-direction: column; gap: 4px; margin: 6px 16px 6px 0; font-weight: 700; font-size: 0.875rem; }
+  input, select { min-height: 44px; padding: 0 10px; border: 2px solid var(--seg); border-radius: 4px; background: transparent; color: var(--seg); font: inherit; font-weight: 400; }
+  input[type=number] { width: 112px; }
+  button { min-height: 44px; padding: 0 14px; margin: 4px 6px 4px 0; border: 1px solid var(--key-line); border-radius: 4px; background: var(--key); color: var(--bezel-ink); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 2px 3px var(--key-edge); }
+  button:hover { background: var(--bezel); }
+  button:active { transform: translateY(1px); box-shadow: none; }
+  button.active { background: var(--on-bg); color: var(--on-ink); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35); outline: 2px solid var(--seg); outline-offset: -2px; }
+  :focus-visible { outline: 3px solid var(--seg); outline-offset: 2px; }
+  #save { min-width: 120px; background: var(--seg); color: var(--glass); }
+  #status { margin-left: 8px; font-weight: 700; }
+  #reading { font-weight: 700; }
+  #value svg { display: block; height: 44px; width: auto; margin: 6px 0; }
+  #crops svg { display: block; width: 28px; height: auto; margin: 0 auto 2px; }
+  .seg { fill: var(--ghost); } .seg.lit { fill: var(--seg); }
+  #crops canvas { image-rendering: pixelated; width: 40px; height: 64px; margin: 2px; border: 1px solid var(--seg); background: #000; }
+  #crops div { display: inline-block; text-align: center; font-size: 0.8125rem; }
+  @media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
 </style>
 </head>
 <body>
-<h1>Meter setup</h1>
+<header><h1>Meter setup</h1></header>
+<main>
 
 <div>
   <button id="tool-digit" class="active">Draw digit box</button>
@@ -40,7 +70,7 @@ fixed, high-contrast feature near the digits, such as a printed label or the dis
     <select id="display"><option value="lcd">LCD (uses flash)</option><option value="led">LED / backlit (no flash)</option></select>
   </label>
   <label>Decimal places <input type="number" id="decimals" min="0" value="0"></label>
-  <label>Max rate per hour <input type="number" id="max_rate_per_hour" min="0" step="any" value="0"> (0 = off)</label>
+  <label>Max rate per hour, 0 = off <input type="number" id="max_rate_per_hour" min="0" step="any" value="0"></label>
   <label>Min confidence <input type="number" id="min_confidence" min="0" max="1" step="0.01" value="0.8"></label>
   <label>Interval (s) <input type="number" id="interval_s" min="5" value="60"></label>
 </fieldset>
@@ -50,14 +80,40 @@ fixed, high-contrast feature near the digits, such as a printed label or the dis
 <fieldset>
   <legend>Last reading</legend>
   <div id="reading">-</div>
+  <div id="value"></div>
   <div id="crops"></div>
   <button id="reload-reading">Reload</button>
 </fieldset>
 
+</main>
 <script>
 const $ = id => document.getElementById(id);
 const img = $('photo'), cv = $('overlay'), ctx = cv.getContext('2d');
 let digits = [], anchor = null, tool = 'digit', drag = null;
+let preds = []; // last reading's per-digit result, same order as the saved digits
+// Seven-segment digits as inline SVG, the same drawing as the server app. Unlit segments show as ghosts.
+const SEG = (() => {
+  const T = 8, XL = 6, XR = 46, YT = 6, YM = 46, YB = 86, RUN = 34, RISE = 34;
+  const H = (x, y, l) => `${x},${y} ${x + T / 2},${y - T / 2} ${x + l - T / 2},${y - T / 2} ${x + l},${y} ${x + l - T / 2},${y + T / 2} ${x + T / 2},${y + T / 2}`;
+  const V = (x, y, l) => `${x},${y} ${x + T / 2},${y + T / 2} ${x + T / 2},${y + l - T / 2} ${x},${y + l} ${x - T / 2},${y + l - T / 2} ${x - T / 2},${y + T / 2}`;
+  return {
+    shapes: { a: H(9, YT, RUN), b: V(XR, 9, RISE), c: V(XR, 49, RISE), d: H(9, YB, RUN), e: V(XL, 49, RISE), f: V(XL, 9, RISE), g: H(9, YM, RUN) },
+    lit: { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g' },
+  };
+})();
+function segSvg(text, label) {
+  const cells = [];
+  for (const ch of String(text)) {
+    if (ch === '.') { if (cells.length) cells[cells.length - 1].dp = true; }
+    else if (ch in SEG.lit) cells.push({ ch, dp: false });
+  }
+  const g = cells.map((c, i) => `<g transform="translate(${i * 62 + 2} 0) skewX(-4)">` +
+    Object.entries(SEG.shapes).map(([k, pts]) => `<polygon points="${pts}" class="seg${SEG.lit[c.ch].includes(k) ? ' lit' : ''}"/>`).join('') +
+    `<circle cx="56" cy="86" r="4.2" class="seg${c.dp ? ' lit' : ''}"/></g>`).join('');
+  return `<svg viewBox="0 0 ${cells.length * 62} 92" role="img" aria-label="${label}">${g}</svg>`;
+}
+
+const CLASSES = ['0','1','2','3','4','5','6','7','8','9','_','?'];
 
 function setTool(t) {
   tool = t;
@@ -67,16 +123,33 @@ function setTool(t) {
 
 function draw() {
   cv.width = img.naturalWidth; cv.height = img.naturalHeight;
-  ctx.lineWidth = Math.max(1, cv.width / 400);
-  ctx.font = `${Math.round(cv.width / 40)}px sans-serif`;
+  ctx.lineWidth = Math.max(2, cv.width / 300);
+  ctx.font = `700 ${Math.round(cv.width / 22)}px system-ui, sans-serif`;
+  ctx.lineJoin = 'round';
   const box = (r, color, label) => {
-    ctx.strokeStyle = ctx.fillStyle = color;
+    const lw0 = ctx.lineWidth;
+    ctx.lineWidth = lw0 * 3; ctx.strokeStyle = '#000';
     ctx.strokeRect(r.x, r.y, r.w, r.h);
-    if (label) ctx.fillText(label, r.x, r.y - 4);
+    ctx.lineWidth = lw0; ctx.strokeStyle = ctx.fillStyle = color;
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+    const tag = (text, y, size) => {
+      const lw = ctx.lineWidth;
+      ctx.font = `700 ${size}px system-ui, sans-serif`;
+      ctx.lineWidth = lw * 3; ctx.strokeStyle = '#000';
+      ctx.strokeText(text, r.x, y);
+      ctx.lineWidth = lw; ctx.fillStyle = color; ctx.fillText(text, r.x, y);
+    };
+    if (label && typeof label === 'object') {
+      tag(label.top, r.y - 6, Math.round(cv.width / 16));
+      tag(label.bottom, r.y + r.h + Math.round(cv.width / 24) + 4, Math.round(cv.width / 32));
+    } else if (label) tag(label, r.y - 6, Math.round(cv.width / 22));
   };
   sortDigits();
-  digits.forEach((r, i) => box(r, '#00e060', String(i + 1)));
-  if (anchor) box(anchor, '#ff8000', 'anchor');
+  digits.forEach((r, i) => {
+    const p = preds.length === digits.length ? preds[i] : null;
+    box(r, '#ffcf2e', p ? { top: CLASSES[p.cls], bottom: `${(p.conf * 100).toFixed(0)}%` } : String(i + 1));
+  });
+  if (anchor) box(anchor, '#4fd1ff', 'anchor');
   if (drag) box(drag.rect, '#ffffff');
 }
 
@@ -108,15 +181,15 @@ cv.addEventListener('pointerup', () => {
   const r = drag.rect;
   drag = null;
   if (r.w >= 4 && r.h >= 4) {
-    if (tool === 'digit') digits.push(r); else anchor = r;
+    if (tool === 'digit') { digits.push(r); preds = []; } else anchor = r;
   }
   draw();
 });
 
 $('tool-digit').onclick = () => setTool('digit');
 $('tool-anchor').onclick = () => setTool('anchor');
-$('undo').onclick = () => { digits.pop(); draw(); };
-$('clear').onclick = () => { digits = []; draw(); };
+$('undo').onclick = () => { digits.pop(); preds = []; draw(); };
+$('clear').onclick = () => { digits = []; preds = []; draw(); };
 $('refresh').onclick = () => { img.src = '/snapshot.jpg?t=' + Date.now(); };
 img.onload = draw;
 
@@ -142,14 +215,16 @@ $('save').onclick = async () => {
   $('status').textContent = 'saving...';
   const res = await fetch('/api/config', { method: 'POST', body: JSON.stringify(body) });
   $('status').textContent = res.ok ? 'saved' : 'error: ' + await res.text();
+  if (res.ok) { preds = []; draw(); }
 };
-
-const CLASSES = ['0','1','2','3','4','5','6','7','8','9','_','?'];
 
 async function loadReading() {
   const r = await (await fetch('/api/crops')).json();
   $('reading').textContent = `${r.status}  raw=${r.raw}` + (r.ok ? `  value=${r.value}` : '') +
     `  min_conf=${(+r.min_conf).toFixed(2)}  offset=(${r.dx},${r.dy})`;
+  $('value').innerHTML = r.ok ? segSvg(r.value, `value ${r.value}`) : '';
+  preds = r.digits || [];
+  draw();
   const box = $('crops');
   box.innerHTML = '';
   for (const d of r.digits || []) {
@@ -160,7 +235,9 @@ async function loadReading() {
     bytes.forEach((v, i) => data.data.set([v, v, v, 255], i * 4));
     c.getContext('2d').putImageData(data, 0, 0);
     const wrap = document.createElement('div');
-    wrap.append(c, document.createElement('br'), `${CLASSES[d.cls]} ${(d.conf * 100).toFixed(0)}%`);
+    const read = document.createElement('span');
+    read.innerHTML = /^\d$/.test(CLASSES[d.cls]) ? segSvg(CLASSES[d.cls], `digit ${CLASSES[d.cls]}`) : '';
+    wrap.append(c, document.createElement('br'), read, `${CLASSES[d.cls]} ${(d.conf * 100).toFixed(0)}%`);
     box.append(wrap);
   }
 }

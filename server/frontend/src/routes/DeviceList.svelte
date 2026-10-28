@@ -2,6 +2,7 @@
   import { fetchDevices } from '../lib/api.js'
   import { formatKwh, since } from '../lib/format.js'
   import { poll } from '../lib/poll.js'
+  import Segments from '../lib/Segments.svelte'
   import StatusBadge from '../lib/StatusBadge.svelte'
 
   let devices = $state(null)
@@ -23,10 +24,10 @@
     return poll(load, 30000)
   })
 
-  function detail(d) {
-    const value = d.last_value == null ? 'No reading yet' : `${formatKwh(d.last_value)} kWh`
+  function age(d) {
     const t = since(d.last_seen, now)
-    return `${value} · ${d.online === false ? `offline ${t}` : `${t} ago`}`
+    if (d.online === false) return `offline ${t}`
+    return d.online == null ? `status unknown, ${t} ago` : `${t} ago`
   }
 </script>
 
@@ -37,8 +38,9 @@
 <main>
   {#if devices === null}
     {#if !error}
-      <div class="skeleton line"></div>
-      <div class="skeleton line"></div>
+      <div class="loading" role="status" aria-label="Loading">
+        <Segments text="-----" cells={5} label="Loading" />
+      </div>
     {/if}
   {:else if devices.length === 0}
     <p class="empty">No meters yet. Devices appear here once they connect to the MQTT broker.</p>
@@ -48,8 +50,13 @@
         <li>
           <a class="row" href="#/device/{encodeURIComponent(d.id)}">
             <span class="title"><StatusBadge online={d.online} compact /> {d.name ?? d.id}</span>
-            <span class="sub">{detail(d)}</span>
-            <span class="chev" aria-hidden="true">›</span>
+            <span class="sub">{age(d)}</span>
+            {#if d.last_value == null}
+              <span class="reading none">No reading yet</span>
+            {:else}
+              <span class="reading"><Segments text={formatKwh(d.last_value)} cells={5}
+                                              label="{formatKwh(d.last_value)} kWh" /></span>
+            {/if}
           </a>
         </li>
       {/each}

@@ -3,6 +3,7 @@
   import { bucketLabel, dateTime, formatKwh, periodNoun, tooltipTitle, windowLabel } from '../lib/format.js'
   import { poll } from '../lib/poll.js'
   import BarChart from '../lib/BarChart.svelte'
+  import Segments from '../lib/Segments.svelte'
   import StatusBadge from '../lib/StatusBadge.svelte'
   import ZonesTab from './ZonesTab.svelte'
 
@@ -46,7 +47,9 @@
 </script>
 
 <header class="bar">
-  <a class="back" href="#/" aria-label="All meters">‹</a>
+  <a class="back" href="#/" aria-label="All meters">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>
+  </a>
   <h1>{device?.name ?? id}</h1>
   {#if device}<StatusBadge online={device.online} />{/if}
 </header>
@@ -54,11 +57,11 @@
   <a href="#/device/{encodeURIComponent(id)}" aria-current={tab === 'usage' ? 'page' : undefined}
      class:active={tab === 'usage'}>Usage</a>
   <a href="#/device/{encodeURIComponent(id)}/zones" aria-current={tab === 'zones' ? 'page' : undefined}
-     class:active={tab === 'zones'}>Zones</a>
+     class:active={tab === 'zones'}>Suggested zones</a>
 </nav>
 {#if tab === 'zones'}
   <main>
-    <ZonesTab {id} />
+    <ZonesTab {id} ip={device?.ip} />
   </main>
 {:else}
 {#if error}
@@ -66,24 +69,29 @@
 {/if}
 <main>
   {#if data}
-    <section class="plate">
-      <p class="big">{formatKwh(data.total)}<span class="unit">{data.unit}</span></p>
-      <p class="muted">used {periodNoun(data.period)}</p>
+    <section class="reading-block">
+      <div class="figure">
+        <Segments text={formatKwh(data.total)} cells={6} label="{formatKwh(data.total)} {data.unit}" />
+      </div>
+      <div class="unit-row">
+        <span class="unit">{data.unit}</span>
+        <p class="muted">used {periodNoun(data.period)}</p>
+      </div>
       {#if data.differential}
-        <p class="diff">{formatKwh(data.differential.start_value)} → {formatKwh(data.differential.end_value)} {data.unit}</p>
+        <p class="diff">{formatKwh(data.differential.start_value)} to {formatKwh(data.differential.end_value)} {data.unit}</p>
       {/if}
       {#if data.has_reset}
         <p class="note">Meter reset in this period. Total excludes the jump.</p>
       {/if}
       {#if device?.ip}
-        <a class="setup" href="http://{device.ip}/" target="_blank" rel="noopener">Setup page ↗</a>
+        <a class="setup" href="http://{device.ip}/" target="_blank" rel="noopener">Meter setup (zones, settings) <svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
       {/if}
     </section>
   {:else if !error}
-    <div class="skeleton hero-block"></div>
+    <div class="figure" role="status" aria-label="Loading"><Segments text="------" cells={6} label="Loading" /></div>
   {/if}
 
-  <div class="segments" role="tablist" aria-label="Partition">
+  <div class="keys" role="tablist" aria-label="Partition">
     {#each PERIODS as [p, label] (p)}
       <button role="tab" aria-selected={period === p} class:active={period === p} onclick={() => (period = p)}>
         {label}
@@ -93,15 +101,19 @@
 
   {#if data}
     <nav class="window" aria-label="Time window">
-      <button aria-label="Previous" disabled={!data.prev_anchor} onclick={() => (anchor = data.prev_anchor)}>‹</button>
+      <button aria-label="Previous" disabled={!data.prev_anchor} onclick={() => (anchor = data.prev_anchor)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
       <span>{windowLabel(data.period, data.window_start, data.window_end)}</span>
-      <button aria-label="Next" disabled={!data.next_anchor} onclick={() => (anchor = data.next_anchor)}>›</button>
+      <button aria-label="Next" disabled={!data.next_anchor} onclick={() => (anchor = data.next_anchor)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
     </nav>
 
     <BarChart labels={chart.labels} titles={chart.titles} values={chart.values} unit={data.unit} />
 
     {#if data.current}
-      <p class="muted">Meter now: {formatKwh(data.current.value)} {data.unit} · {dateTime(data.current.ts)}</p>
+      <p class="now">
+        <span>Meter now</span>
+        <span class="figure"><Segments text={formatKwh(data.current.value)} label="{formatKwh(data.current.value)} {data.unit}" /></span>
+        <span>{data.unit} · {dateTime(data.current.ts)}</span>
+      </p>
     {/if}
   {:else if !error}
     <div class="skeleton line"></div>

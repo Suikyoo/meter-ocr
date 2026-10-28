@@ -14,7 +14,7 @@
     const color = (name) => css.getPropertyValue(name).trim()
     chart = new Chart(canvas, {
       type: 'bar',
-      data: { labels: [], datasets: [{ data: [], backgroundColor: color('--plate-ink'), borderRadius: 0, maxBarThickness: 32 }] },
+      data: { labels: [], datasets: [{ data: [], backgroundColor: color('--seg'), borderRadius: 0, maxBarThickness: 28 }] },
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -29,7 +29,7 @@
           },
         },
         scales: {
-          x: { grid: { display: false }, border: { color: color('--ink') }, ticks: { color: color('--ink-soft'), maxRotation: 0, autoSkip: true } },
+          x: { grid: { display: false }, border: { color: color('--seg') }, ticks: { color: color('--ink-soft'), maxRotation: 0, autoSkip: true } },
           y: { beginAtZero: true, border: { display: false }, grid: { color: color('--rule') }, ticks: { color: color('--ink-soft') } },
         },
       },

@@ -1,0 +1,2 @@
+DIRECTION CONCEPT SEED (key: 8a683b7d; mode: operate; source: api; approved pool: c3b204a1eed6; 306/564 human-approved)
+ASSIGNED INDEX: 5; user chose the model-pick card (LCD Glass); telemetry ping recorded with --kind pick --from 8a683b7d

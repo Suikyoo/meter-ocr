@@ -4,9 +4,10 @@
   import { since } from '../lib/format.js'
   import { poll } from '../lib/poll.js'
   import { confidenceLabel, statusMessage } from '../lib/zones.js'
+  import Segments from '../lib/Segments.svelte'
   import ZoneOverlay from '../lib/ZoneOverlay.svelte'
 
-  let { id } = $props()
+  let { id, ip = null } = $props()
 
   // One object holds the photo and its boxes, so a new photo can never be shown with old boxes.
   let zones = $state(null)
@@ -51,9 +52,14 @@
   <div class="banner" role="alert">Couldn't load. <button onclick={load}>Retry</button></div>
 {/if}
 
+<p class="caption">
+  Suggestions only. The meter reads the zones saved on its own setup page.
+  {#if ip}<a href="http://{ip}/" target="_blank" rel="noopener">Open meter setup <svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>{/if}
+</p>
+
 {#if zones}
   {#if image}
-    <section class="plate photo-plate">
+    <section class="photo-plate">
       <!-- keyed on the photo: a new photo gets a fresh overlay, so boxes never sit on the old one -->
       {#key image.src}
         <ZoneOverlay {image} boxes={zones.boxes}
@@ -70,7 +76,7 @@
   {/if}
 
   {#if message}
-    <section class="plate notice">
+    <section class="notice">
       <h2>{message.title}</h2>
       <p>{message.body}</p>
     </section>
@@ -89,9 +95,9 @@
     <ol class="zone-list">
       {#each zones.boxes as b (b.index)}
         <li>
-          <span class="idx">{b.index}</span>
+          <span class="idx"><Segments text={String(b.index)} label="Zone {b.index}" /></span>
           <span class="dims">{Math.round(b.w)} × {Math.round(b.h)} px at {Math.round(b.x)}, {Math.round(b.y)}</span>
-          <span class="conf">{confidenceLabel(b.conf)}<span class="visually-hidden"> confidence</span></span>
+          <span class="conf"><Segments text={confidenceLabel(b.conf).replace('%', '')} label="{confidenceLabel(b.conf)} confidence" /><span class="pct" aria-hidden="true">%</span></span>
         </li>
       {/each}
     </ol>
