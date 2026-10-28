@@ -135,10 +135,10 @@ docker compose start app
 ### Digit zones
 
 The device sends a camera photo to `meter/<id>/image` (see MQTT). The app stores the latest photo
-per device and runs a digit detector on it. The device page has a **Zones** tab that shows the
+per device and runs a digit detector on it. The device page has a **Suggested zones** tab that shows the
 photo with the detected digit boxes, numbered left to right, with the detector's confidence for
-each. **Detect again** reruns the detector on the stored photo. The boxes are the proposed
-recognition zones; they are not sent to the device yet.
+each. **Detect again** reruns the detector on the stored photo. The boxes are
+suggestions only. They are not sent to the device. The device reads the zones saved on its own setup page.
 
 The detector is a one-class YOLO model run with `onnxruntime`. Put the file at
 `server/models/digits.onnx` (mounted read-only at `/models`) and restart:
@@ -149,7 +149,7 @@ uv run --group detect python detect_train.py --n 1200 --epochs 25 --imgsz 512
 cp out/digits.onnx ../server/models/digits.onnx
 ```
 
-Without the file the Zones tab says the detector is not installed; the rest of the app is not
+Without the file the Suggested zones tab says the detector is not installed; the rest of the app is not
 affected. `detect_train.py` trains on synthetic meter scenes (`detect_synth.py`) and can add real
 photos with `--real` (YOLO format; `import_coco.py` converts COCO exports). Training uses
 Ultralytics (AGPL-3.0); the server itself only needs `onnxruntime`. Photos are kept in the
@@ -168,6 +168,23 @@ npm install
 npm test
 npm run dev                                          # proxies /api to localhost:8080
 ```
+
+### Image archive (optional)
+
+The app keeps only the latest photo per device. To keep a copy of every photo that is accepted,
+point `ARCHIVE_HOST_DIR` at a folder on the host. The app then writes each JPEG there as it
+arrives, outside Docker, so other tools can read it:
+
+```sh
+ARCHIVE_HOST_DIR=D:/meter-archive docker compose up -d
+```
+
+Files are the unmodified device JPEGs, laid out as
+`<dir>/<device-id>/<YYYY-MM-DD>/<device-id>_<YYYYMMDDTHHMMSSZ>.jpg` (UTC). Images that fail
+validation, and retained replays of an image the app already has, are not archived. Without
+`ARCHIVE_HOST_DIR` nothing is archived; Compose still mounts an empty `server/archive/` folder,
+which is git-ignored. The folder grows without limit, so prune it yourself. To label the photos
+in CVAT, upload a device's folder as the task's images.
 
 ## Improving accuracy with real data
 

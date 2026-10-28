@@ -59,7 +59,7 @@ def create_app(settings: Settings, start_mqtt: bool = True,
         ingest = None
         if start_mqtt:
             ingest = MqttIngest(settings.mqtt_url, settings.mqtt_prefix, settings.db_path,
-                                settings.image_dir, on_image)
+                                settings.image_dir, on_image, settings.archive_dir)
             ingest.start()
         yield
         if ingest:

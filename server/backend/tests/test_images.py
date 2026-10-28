@@ -131,3 +131,28 @@ def test_huge_declared_size_dropped_before_decode(conn, image_dir, monkeypatch):
     payload = jpeg_with_declared_size(20000, 20000)
     assert handle_image(conn, image_dir, "meter-a", payload, 1000) is False
     assert db.get_image(conn, "meter-a") is None
+
+
+def test_archive_keeps_every_image(conn, image_dir, tmp_path):
+    archive = str(tmp_path / "archive")
+    handle_image(conn, image_dir, "meter-a", jpeg(64, 48), 1_700_000_000, archive_dir=archive)
+    handle_image(conn, image_dir, "meter-a", jpeg(32, 24), 1_700_000_060, archive_dir=archive)
+    folder = os.path.join(archive, "meter-a", "2023-11-14")
+    assert sorted(os.listdir(folder)) == ["meter-a_20231114T221320Z.jpg", "meter-a_20231114T221420Z.jpg"]
+    assert open(os.path.join(folder, "meter-a_20231114T221320Z.jpg"), "rb").read() == jpeg(64, 48)
+
+
+def test_archive_skips_dropped_and_replayed_images(conn, image_dir, tmp_path):
+    archive = str(tmp_path / "archive")
+    handle_image(conn, image_dir, "meter-a", b"hello", 1000, archive_dir=archive)
+    handle_image(conn, image_dir, "meter-a", jpeg(), 1000, archive_dir=archive)
+    handle_image(conn, image_dir, "meter-a", jpeg(), 2000, retained=True, archive_dir=archive)
+    assert len(os.listdir(os.path.join(archive, "meter-a", "1970-01-01"))) == 1
+
+
+def test_archive_off_by_default_and_failure_does_not_block(conn, image_dir, tmp_path):
+    assert handle_image(conn, image_dir, "meter-a", jpeg(), 1000) is True
+    assert not (tmp_path / "archive").exists()
+    blocked = tmp_path / "blocked"
+    blocked.write_text("a file, not a folder")
+    assert handle_image(conn, image_dir, "meter-b", jpeg(), 1000, archive_dir=str(blocked)) is True

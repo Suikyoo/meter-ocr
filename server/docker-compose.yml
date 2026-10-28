@@ -1,12 +1,16 @@
+name: meter-ocr
+
 services:
   mosquitto:
     image: eclipse-mosquitto:2
     ports:
       - "1883:1883"
+      - "9001:9001"
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - mosquitto-data:/mosquitto/data
     restart: unless-stopped
+
 
   app:
     build: .
@@ -19,9 +23,12 @@ services:
       IMAGE_DIR: /data/images
       DETECTOR_MODEL: /models/digits.onnx
       TZ: Asia/Manila
+      # Set ARCHIVE_HOST_DIR to keep a copy of every device image on the host (see README).
+      ARCHIVE_DIR: ${ARCHIVE_HOST_DIR:+/archive}
     volumes:
       - app-data:/data
       - ./models:/models:ro
+      - ${ARCHIVE_HOST_DIR:-./archive}:/archive
     depends_on:
       - mosquitto
     restart: unless-stopped

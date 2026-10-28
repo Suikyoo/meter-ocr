@@ -1,6 +1,7 @@
 """MQTT message parsing and storage."""
 import json
 from collections.abc import Callable
+from datetime import datetime, timezone
 import logging
 import math
 import os
@@ -57,8 +58,24 @@ def image_path(image_dir: str, device_id: str) -> str:
     return os.path.join(image_dir, f"{device_id}.jpg")
 
 
+def archive_image(archive_dir: str, device_id: str, payload: bytes, now: int) -> None:
+    """Keep a copy of every stored image for later labelling: <dir>/<device>/<YYYY-MM-DD>/
+    <device>_<YYYYMMDDTHHMMSSZ>.jpg, UTC. A failure here never blocks ingest."""
+    try:
+        t = datetime.fromtimestamp(now, timezone.utc)
+        folder = os.path.join(archive_dir, device_id, t.strftime("%Y-%m-%d"))
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, f"{device_id}_{t.strftime('%Y%m%dT%H%M%SZ')}.jpg")
+        tmp = path + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(payload)
+        os.replace(tmp, path)
+    except OSError:
+        log.warning("could not archive image from %s", device_id, exc_info=True)
+
+
 def handle_image(conn, image_dir: str, device_id: str, payload: bytes, now: int,
-                 retained: bool = False) -> bool:
+                 retained: bool = False, archive_dir: str | None = None) -> bool:
     """Store a device JPEG. Anything that is not a decodable JPEG is dropped and the previous
     image stays. A retained message is the broker replaying an old image on (re)connect: it is
     skipped when it is the stored image, and never counts as the device being seen now."""
@@ -89,6 +106,8 @@ def handle_image(conn, image_dir: str, device_id: str, payload: bytes, now: int,
         f.write(payload)
     os.replace(tmp, path)
     db.save_image(conn, device_id, now, img.shape[1], img.shape[0], bump_last_seen=not retained)
+    if archive_dir:
+        archive_image(archive_dir, device_id, payload, now)
     return True
 
 
@@ -102,7 +121,8 @@ def _reject_constant(name: str):
 
 
 def handle_message(conn, prefix: str, topic: str, payload: bytes, now: int,
-                   retained: bool = False, image_dir: str | None = None) -> bool:
+                   retained: bool = False, image_dir: str | None = None,
+                   archive_dir: str | None = None) -> bool:
     """Returns True when an image was stored."""
     parsed = parse_topic(prefix, topic)
     if parsed is None:
@@ -110,7 +130,7 @@ def handle_message(conn, prefix: str, topic: str, payload: bytes, now: int,
     device_id, kind = parsed
     if kind == "image":
         return image_dir is not None and handle_image(conn, image_dir, device_id, payload, now,
-                                                      retained)
+                                                      retained, archive_dir)
     try:
         data = json.loads(payload, parse_constant=_reject_constant)
     except ValueError:
@@ -158,8 +178,10 @@ class MqttIngest:
     SQLite writer."""
 
     def __init__(self, url: str, prefix: str, db_path: str, image_dir: str | None = None,
-                 on_image: Callable[[str], None] | None = None):
+                 on_image: Callable[[str], None] | None = None,
+                 archive_dir: str | None = None):
         self.image_dir = image_dir
+        self.archive_dir = archive_dir
         self.on_image = on_image
         self.host, self.port, user, password = parse_broker_url(url)
         self.prefix = prefix
@@ -200,7 +222,7 @@ class MqttIngest:
         try:
             stored = handle_message(self.conn, self.prefix, msg.topic, msg.payload,
                                     int(time.time()), retained=bool(getattr(msg, "retain", False)),
-                                    image_dir=self.image_dir)
+                                    image_dir=self.image_dir, archive_dir=self.archive_dir)
             if stored and self.on_image is not None:
                 self.on_image(parse_topic(self.prefix, msg.topic)[0])
         except Exception:

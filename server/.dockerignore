@@ -3,3 +3,4 @@ frontend/dist
 backend/.venv
 backend/*.db*
 **/__pycache__
+archive

@@ -12,6 +12,7 @@ class Settings:
     static_dir: str | None
     image_dir: str = "images"
     detector_model: str | None = None
+    archive_dir: str | None = None
 
 
 def load_settings() -> Settings:
@@ -23,4 +24,5 @@ def load_settings() -> Settings:
         static_dir=os.environ.get("STATIC_DIR"),
         image_dir=os.environ.get("IMAGE_DIR", "images"),
         detector_model=os.environ.get("DETECTOR_MODEL") or None,
+        archive_dir=os.environ.get("ARCHIVE_DIR") or None,
     )
