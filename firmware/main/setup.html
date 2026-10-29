@@ -56,6 +56,7 @@
 <div>
   <button id="tool-digit" class="active">Draw digit box</button>
   <button id="tool-anchor">Draw anchor</button>
+  <button id="clear-anchor">Remove anchor</button>
   <button id="undo">Remove last digit</button>
   <button id="clear">Clear digits</button>
   <button id="refresh">Refresh photo</button>
@@ -188,6 +189,7 @@ cv.addEventListener('pointerup', () => {
 
 $('tool-digit').onclick = () => setTool('digit');
 $('tool-anchor').onclick = () => setTool('anchor');
+$('clear-anchor').onclick = () => { anchor = null; draw(); };
 $('undo').onclick = () => { digits.pop(); preds = []; draw(); };
 $('clear').onclick = () => { digits = []; preds = []; draw(); };
 $('refresh').onclick = () => { img.src = '/snapshot.jpg?t=' + Date.now(); };
