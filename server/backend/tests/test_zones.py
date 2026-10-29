@@ -90,7 +90,7 @@ def test_get_runs_detection_once_and_indexes_boxes(tmp_path):
     assert first["model"] == "fake.onnx"
     assert [b["index"] for b in first["boxes"]] == [1, 2]
     assert first["boxes"][0] == {"index": 1, "x": 10.0, "y": 20.0, "w": 8.0, "h": 16.0,
-                                 "conf": 0.912}
+                                 "conf": 0.912, "digit": None, "digit_conf": None}
 
 
 def test_none_found(tmp_path):

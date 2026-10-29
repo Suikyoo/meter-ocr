@@ -15,13 +15,14 @@ services:
   app:
     build: .
     ports:
-      - "${APP_PORT:-8080}:8080"
+      - "${APP_PORT:-8000}:8080"
     environment:
       MQTT_URL: mqtt://mosquitto:1883
       MQTT_PREFIX: meter
       DB_PATH: /data/meter.db
       IMAGE_DIR: /data/images
       DETECTOR_MODEL: /models/digits.onnx
+      CLASSIFIER_MODEL: /models/digit_classifier.tflite
       TZ: Asia/Manila
       # Set ARCHIVE_HOST_DIR to keep a copy of every device image on the host (see README).
       ARCHIVE_DIR: ${ARCHIVE_HOST_DIR:+/archive}

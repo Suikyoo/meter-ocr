@@ -5,6 +5,7 @@ import os
 from datetime import date, datetime
 from typing import Literal
 
+import cv2
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
 
@@ -12,6 +13,7 @@ from . import db
 from .consumption import bucketize, window
 from .detect import Box
 from .ingest import image_path
+from .device_config import DeviceError, apply_zones
 from .zones import run_detection
 
 log = logging.getLogger(__name__)
@@ -97,10 +99,27 @@ def device_consumption(device_id: str, request: Request, period: Period = "hour"
     }
 
 
-def _zones_body(conn, tz, status: str, image, zones) -> dict:
+def _read_digits(request: Request, device_id: str, boxes: list[Box]) -> list:
+    """What the server's own classifier reads in each box; None for every box when it cannot."""
+    classifier = request.app.state.classifier
+    if classifier is None or not boxes:
+        return [None] * len(boxes)
+    try:
+        gray = cv2.imread(image_path(request.app.state.settings.image_dir, device_id),
+                          cv2.IMREAD_GRAYSCALE)
+        if gray is None:
+            return [None] * len(boxes)
+        return classifier.classify(gray, [(b.x, b.y, b.w, b.h) for b in boxes])
+    except Exception:
+        log.exception("digit classification failed for %s", device_id)
+        return [None] * len(boxes)
+
+
+def _zones_body(conn, tz, status: str, image, zones, digits=None) -> dict:
     boxes = []
     if zones is not None:
         boxes = [Box(*b) for b in json.loads(zones["boxes"])]
+    digits = digits if digits is not None else [None] * len(boxes)
     return {
         "status": status,
         "image": None if image is None else
@@ -108,8 +127,10 @@ def _zones_body(conn, tz, status: str, image, zones) -> dict:
         "detected_at": None if zones is None else _iso(zones["detected_at"], tz),
         "model": None if zones is None else zones["model"],
         "boxes": [{"index": i, "x": round(b.x, 1), "y": round(b.y, 1), "w": round(b.w, 1),
-                   "h": round(b.h, 1), "conf": round(b.conf, 3)}
-                  for i, b in enumerate(boxes, 1)],
+                   "h": round(b.h, 1), "conf": round(b.conf, 3),
+                   "digit": None if d is None else d.label,
+                   "digit_conf": None if d is None else round(d.conf, 3)}
+                  for i, (b, d) in enumerate(zip(boxes, digits), 1)],
     }
 
 
@@ -136,8 +157,9 @@ def _zones_response(request: Request, conn, device_id: str, force: bool) -> dict
         if boxes is None:
             return _zones_body(conn, tz, "no_image", None, None)
         zones = db.get_zones(conn, device_id)
-    status = "ok" if json.loads(zones["boxes"]) else "none_found"
-    return _zones_body(conn, tz, status, image, zones)
+    boxes = [Box(*b) for b in json.loads(zones["boxes"])]
+    status = "ok" if boxes else "none_found"
+    return _zones_body(conn, tz, status, image, zones, _read_digits(request, device_id, boxes))
 
 
 @router.get("/devices/{device_id}/zones")
@@ -148,6 +170,25 @@ def device_zones(device_id: str, request: Request, conn=Depends(get_conn)):
 @router.post("/devices/{device_id}/zones/detect")
 def detect_zones(device_id: str, request: Request, conn=Depends(get_conn)):
     return _zones_response(request, conn, device_id, force=True)
+
+
+@router.post("/devices/{device_id}/zones/apply")
+def apply_suggested_zones(device_id: str, request: Request, conn=Depends(get_conn)):
+    """Set the current suggested zones on the meter, the way its setup page saves them."""
+    device = db.get_device(conn, device_id)
+    if device is None:
+        raise HTTPException(status_code=404, detail="unknown device")
+    image = db.get_image(conn, device_id)
+    zones = db.get_zones(conn, device_id)
+    if image is None or zones is None or zones["image_ts"] != image["ts"]:
+        raise HTTPException(status_code=409, detail="There are no suggested zones for the latest photo.")
+    boxes = [Box(*b) for b in json.loads(zones["boxes"])]
+    try:
+        config = apply_zones(device["ip"], [(b.x, b.y, b.w, b.h) for b in boxes],
+                             image["width"], image["height"])
+    except DeviceError as e:
+        raise HTTPException(status_code=e.status, detail=str(e))
+    return {"applied": len(config["digits"]), "digits": config["digits"]}
 
 
 @router.get("/devices/{device_id}/image")

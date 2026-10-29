@@ -1,3 +1,11 @@
+// What the classifier read in a box: a digit, or a word for the two non-digit classes.
+export function readLabel(digit) {
+  if (digit == null) return '—'
+  if (digit === 'blank') return '_'
+  if (digit === 'unsure') return '?'
+  return digit
+}
+
 export function confidenceLabel(conf) {
   if (conf == null) return '—'
   return `${Math.round(conf * 100)}%`

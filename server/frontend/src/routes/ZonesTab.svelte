@@ -1,9 +1,9 @@
 <script>
   import { untrack } from 'svelte'
-  import { fetchZones, imageUrl, redetectZones } from '../lib/api.js'
+  import { applyZones, fetchZones, imageUrl, redetectZones } from '../lib/api.js'
   import { since } from '../lib/format.js'
   import { poll } from '../lib/poll.js'
-  import { confidenceLabel, statusMessage } from '../lib/zones.js'
+  import { confidenceLabel, readLabel, statusMessage } from '../lib/zones.js'
   import Segments from '../lib/Segments.svelte'
   import ZoneOverlay from '../lib/ZoneOverlay.svelte'
 
@@ -13,6 +13,8 @@
   let zones = $state(null)
   let error = $state(false)
   let busy = $state(false)
+  let applying = $state(false)
+  let applied = $state(null) // { ok, text } from the last Set on meter
   let now = $state(Date.now())
 
   async function load() {
@@ -26,7 +28,20 @@
     now = Date.now()
   }
 
+  async function setOnMeter() {
+    applying = true
+    applied = null
+    try {
+      const r = await applyZones(id)
+      applied = { ok: true, text: `Set ${r.applied} ${r.applied === 1 ? 'zone' : 'zones'} on the meter. It reads them from its next reading.` }
+    } catch (e) {
+      applied = { ok: false, text: e.message }
+    }
+    applying = false
+  }
+
   async function redetect() {
+    applied = null
     busy = true
     try {
       zones = await redetectZones(id)
@@ -87,15 +102,33 @@
       <button class="action" onclick={redetect} disabled={busy || zones.status === 'no_model'}>
         {busy ? 'Detecting…' : 'Detect again'}
       </button>
+      <button class="action primary" onclick={setOnMeter}
+              disabled={applying || busy || !ip || zones.boxes.length === 0}>
+        {applying ? 'Setting…' : 'Set on meter'}
+      </button>
     </div>
+    {#if !ip}
+      <p class="caption">The meter has not reported its IP address yet, so zones cannot be set.</p>
+    {/if}
+    {#if applied}
+      <p class="result" class:bad={!applied.ok} role={applied.ok ? 'status' : 'alert'}>{applied.text}</p>
+    {/if}
   {/if}
 
   {#if zones.boxes.length}
     <h2 class="section-head">Zones, left to right</h2>
+    <p class="caption">Each zone shows the digit this server reads in it.</p>
     <ol class="zone-list">
       {#each zones.boxes as b (b.index)}
         <li>
           <span class="idx"><Segments text={String(b.index)} label="Zone {b.index}" /></span>
+          <span class="reads">
+            {#if /^\d$/.test(b.digit ?? '')}
+              <Segments text={b.digit} label="reads {b.digit}, {confidenceLabel(b.digit_conf)}" />
+            {:else}
+              <span class="nodigit" aria-label="reads {b.digit ?? 'nothing'}">{readLabel(b.digit)}</span>
+            {/if}
+          </span>
           <span class="dims">{Math.round(b.w)} × {Math.round(b.h)} px at {Math.round(b.x)}, {Math.round(b.y)}</span>
           <span class="conf"><Segments text={confidenceLabel(b.conf).replace('%', '')} label="{confidenceLabel(b.conf)} confidence" /><span class="pct" aria-hidden="true">%</span></span>
         </li>

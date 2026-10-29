@@ -12,6 +12,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from . import api, db
+from .classify import Classifier
 from .detect import Detector
 from .ingest import MqttIngest
 from .zones import run_detection
@@ -35,10 +36,24 @@ def load_detector(path: str | None) -> Detector | None:
         return None
 
 
+def load_classifier(path: str | None) -> Classifier | None:
+    if not path:
+        return None
+    try:
+        classifier = Classifier(path)
+        classifier.classify(np.zeros((64, 64), np.uint8), [(0, 0, 8, 16)])
+        return classifier
+    except Exception:
+        log.exception("cannot load digit classifier %s; zone values are off", path)
+        return None
+
+
 def create_app(settings: Settings, start_mqtt: bool = True,
-               clock: Callable[[], datetime] | None = None, detector=_AUTO) -> FastAPI:
+               clock: Callable[[], datetime] | None = None, detector=_AUTO,
+               classifier=_AUTO) -> FastAPI:
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="detect")
     detector = load_detector(settings.detector_model) if detector is _AUTO else detector
+    classifier = load_classifier(settings.classifier_model) if classifier is _AUTO else classifier
 
     def detect_job(device_id: str) -> None:
         conn = db.connect(settings.db_path)
@@ -70,6 +85,7 @@ def create_app(settings: Settings, start_mqtt: bool = True,
     app.state.settings = settings
     app.state.clock = clock or (lambda: datetime.now(settings.tz))
     app.state.detector = detector
+    app.state.classifier = classifier
     app.state.executor = executor
     app.state.on_image = on_image
     app.include_router(api.router, prefix="/api")

@@ -1,5 +1,5 @@
 <script>
-  import { badgeFor } from './zones.js'
+  import { badgeFor, readLabel } from './zones.js'
 
   let { image, boxes, alt } = $props()
 
@@ -22,6 +22,10 @@
       <rect class="badge-bg" x={badge.x} y={badge.y} width={badge.size} height={badge.size} />
       <text class="badge-text" x={badge.x + badge.size / 2} y={badge.y + badge.size / 2}
             font-size={badge.size * 0.72}>{b.index}</text>
+      {#if b.digit}
+        <text class="read" x={b.x + b.w / 2} y={Math.min(b.y + b.h + badge.size * 1.05, image.height - 2)}
+              font-size={badge.size * 1.05}>{readLabel(b.digit)}</text>
+      {/if}
     {/each}
   </svg>
 </div>
@@ -41,6 +45,10 @@
   }
   .zone {
     fill: none; stroke: var(--zone); stroke-width: 2px; vector-effect: non-scaling-stroke;
+  }
+  .read {
+    fill: var(--zone); stroke: #000; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round;
+    font-weight: 700; text-anchor: middle; font-family: inherit;
   }
   .badge-bg { fill: var(--zone); }
   .badge-text {

@@ -137,8 +137,17 @@ docker compose start app
 The device sends a camera photo to `meter/<id>/image` (see MQTT). The app stores the latest photo
 per device and runs a digit detector on it. The device page has a **Suggested zones** tab that shows the
 photo with the detected digit boxes, numbered left to right, with the detector's confidence for
-each. **Detect again** reruns the detector on the stored photo. The boxes are
-suggestions only. They are not sent to the device. The device reads the zones saved on its own setup page.
+each. **Detect again** reruns the detector on the stored photo. **Set on meter** sends the boxes
+to the device: the app does what the device's own setup page does when you press Save. It reads
+the device's config from `http://<device-ip>/api/config`, replaces the digit boxes, keeps every
+other setting, and posts the config back. The device must be online and have reported a private
+LAN address. The anchor is not changed. The device reads the new zones on its next reading.
+
+Each box also shows the digit the server reads in it. The server runs the same int8 classifier as
+the firmware (`server/models/digit_classifier.tflite`, extracted from
+`firmware/main/model_data.cc`) with `ai-edge-litert`. The device's setup page shows what the
+device itself reads in each box, from its last reading. The two can differ, because the device
+sees its live frame and the server sees the last uploaded photo.
 
 The detector is a one-class YOLO model run with `onnxruntime`. Put the file at
 `server/models/digits.onnx` (mounted read-only at `/models`) and restart:
