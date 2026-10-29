@@ -16,6 +16,7 @@ firmware/sdkconfig.old
 server/backend/.venv/
 server/backend/*.db*
 server/archive/
+server/training-data/
 server/frontend/node_modules/
 server/frontend/dist/
 training/scenes.png

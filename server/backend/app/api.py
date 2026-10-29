@@ -8,12 +8,14 @@ from typing import Literal
 import cv2
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
+from pydantic import BaseModel
 
 from . import db
 from .consumption import bucketize, window
 from .detect import Box
 from .ingest import image_path
 from .device_config import DeviceError, apply_zones
+from .training import save_training_crops
 from .zones import run_detection
 
 log = logging.getLogger(__name__)
@@ -115,13 +117,14 @@ def _read_digits(request: Request, device_id: str, boxes: list[Box]) -> list:
         return [None] * len(boxes)
 
 
-def _zones_body(conn, tz, status: str, image, zones, digits=None) -> dict:
+def _zones_body(conn, tz, status: str, image, zones, digits=None, training=False) -> dict:
     boxes = []
     if zones is not None:
         boxes = [Box(*b) for b in json.loads(zones["boxes"])]
     digits = digits if digits is not None else [None] * len(boxes)
     return {
         "status": status,
+        "training_enabled": training,
         "image": None if image is None else
         {"ts": _iso(image["ts"], tz), "width": image["width"], "height": image["height"]},
         "detected_at": None if zones is None else _iso(zones["detected_at"], tz),
@@ -138,12 +141,13 @@ def _zones_response(request: Request, conn, device_id: str, force: bool) -> dict
     if db.get_device(conn, device_id) is None:
         raise HTTPException(status_code=404, detail="unknown device")
     tz = request.app.state.settings.tz
+    training = request.app.state.settings.training_dir is not None
     image = db.get_image(conn, device_id)
     if image is None:
-        return _zones_body(conn, tz, "no_image", None, None)
+        return _zones_body(conn, tz, "no_image", None, None, training=training)
     detector = request.app.state.detector
     if detector is None:
-        return _zones_body(conn, tz, "no_model", image, None)
+        return _zones_body(conn, tz, "no_model", image, None, training=training)
     zones = db.get_zones(conn, device_id)
     current = zones is not None and zones["image_ts"] == image["ts"]
     if not current or force:
@@ -153,13 +157,13 @@ def _zones_response(request: Request, conn, device_id: str, force: bool) -> dict
         except Exception:
             # A model that loads but cannot run must not break the page; the photo still shows.
             log.exception("zone detection failed for %s", device_id)
-            return _zones_body(conn, tz, "no_model", image, None)
+            return _zones_body(conn, tz, "no_model", image, None, training=training)
         if boxes is None:
-            return _zones_body(conn, tz, "no_image", None, None)
+            return _zones_body(conn, tz, "no_image", None, None, training=training)
         zones = db.get_zones(conn, device_id)
     boxes = [Box(*b) for b in json.loads(zones["boxes"])]
     status = "ok" if boxes else "none_found"
-    return _zones_body(conn, tz, status, image, zones, _read_digits(request, device_id, boxes))
+    return _zones_body(conn, tz, status, image, zones, _read_digits(request, device_id, boxes), training=training)
 
 
 @router.get("/devices/{device_id}/zones")
@@ -170,6 +174,42 @@ def device_zones(device_id: str, request: Request, conn=Depends(get_conn)):
 @router.post("/devices/{device_id}/zones/detect")
 def detect_zones(device_id: str, request: Request, conn=Depends(get_conn)):
     return _zones_response(request, conn, device_id, force=True)
+
+
+class TrainingBody(BaseModel):
+    photo: str  # the photo's timestamp as the zones response gave it, so a newer photo is refused
+    labels: list[str]  # one per zone, left to right: "0".."9", "blank", "unsure" or "skip"
+
+
+@router.post("/devices/{device_id}/zones/training")
+def save_training_data(device_id: str, body: TrainingBody, request: Request,
+                       conn=Depends(get_conn)):
+    """Crop each labelled zone from the stored photo and file it under its class folder."""
+    settings = request.app.state.settings
+    if settings.training_dir is None:
+        raise HTTPException(status_code=409,
+                            detail="Training data is off. Set TRAINING_HOST_DIR and restart the app.")
+    if db.get_device(conn, device_id) is None:
+        raise HTTPException(status_code=404, detail="unknown device")
+    image = db.get_image(conn, device_id)
+    zones = db.get_zones(conn, device_id)
+    if image is None or zones is None or zones["image_ts"] != image["ts"]:
+        raise HTTPException(status_code=409, detail="There are no zones for the latest photo.")
+    if body.photo != _iso(image["ts"], settings.tz):
+        raise HTTPException(status_code=409, detail="A newer photo arrived. Review the new zones first.")
+    gray = cv2.imread(image_path(settings.image_dir, device_id), cv2.IMREAD_GRAYSCALE)
+    if gray is None:
+        raise HTTPException(status_code=404, detail="no image")
+    boxes = [Box(*b) for b in json.loads(zones["boxes"])]
+    try:
+        saved, skipped = save_training_crops(settings.training_dir, device_id, image["ts"], gray,
+                                             [(b.x, b.y, b.w, b.h) for b in boxes], body.labels)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except OSError:
+        log.exception("could not write training data for %s", device_id)
+        raise HTTPException(status_code=500, detail="Could not write to the training folder.")
+    return {"saved": saved, "skipped": skipped}
 
 
 @router.post("/devices/{device_id}/zones/apply")

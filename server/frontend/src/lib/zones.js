@@ -1,3 +1,16 @@
+// Labels a zone can be saved under. "skip" leaves the zone out of the training data.
+export const LABEL_CHOICES = [
+  ...'0123456789'.split('').map((d) => ({ value: d, text: d })),
+  { value: 'blank', text: 'blank (_)' },
+  { value: 'unsure', text: 'unsure (?)' },
+  { value: 'skip', text: 'skip' },
+]
+
+// What a zone starts as: what the classifier read, or skip when it was unsure or read nothing.
+export function defaultLabel(box) {
+  return box.digit && box.digit !== 'unsure' ? box.digit : 'skip'
+}
+
 // What the classifier read in a box: a digit, or a word for the two non-digit classes.
 export function readLabel(digit) {
   if (digit == null) return '—'

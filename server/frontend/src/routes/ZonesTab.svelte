@@ -1,9 +1,9 @@
 <script>
   import { untrack } from 'svelte'
-  import { applyZones, fetchZones, imageUrl, redetectZones } from '../lib/api.js'
+  import { applyZones, fetchZones, imageUrl, redetectZones, saveTrainingData } from '../lib/api.js'
   import { since } from '../lib/format.js'
   import { poll } from '../lib/poll.js'
-  import { confidenceLabel, readLabel, statusMessage } from '../lib/zones.js'
+  import { LABEL_CHOICES, confidenceLabel, defaultLabel, readLabel, statusMessage } from '../lib/zones.js'
   import Segments from '../lib/Segments.svelte'
   import ZoneOverlay from '../lib/ZoneOverlay.svelte'
 
@@ -15,6 +15,10 @@
   let busy = $state(false)
   let applying = $state(false)
   let applied = $state(null) // { ok, text } from the last Set on meter
+  let saving = $state(false)
+  let saved = $state(null) // { ok, text } from the last Save as training data
+  // Corrections the user made, keyed by photo and zone, so a poll keeps them and a new photo drops them.
+  let edits = $state({})
   let now = $state(Date.now())
 
   async function load() {
@@ -40,8 +44,25 @@
     applying = false
   }
 
+  const keyOf = (b) => `${zones.image.ts}:${b.index}`
+  const labelOf = (b) => edits[keyOf(b)] ?? defaultLabel(b)
+
+  async function saveAsTraining() {
+    saving = true
+    saved = null
+    try {
+      const r = await saveTrainingData(id, zones.image.ts, zones.boxes.map(labelOf))
+      saved = { ok: true, text: `Saved ${r.saved} ${r.saved === 1 ? 'crop' : 'crops'} as training data.${r.skipped ? ` Skipped ${r.skipped}.` : ''}` }
+    } catch (e) {
+      saved = { ok: false, text: e.message }
+    }
+    saving = false
+  }
+
   async function redetect() {
     applied = null
+    saved = null
+    edits = {}
     busy = true
     try {
       zones = await redetectZones(id)
@@ -106,7 +127,17 @@
               disabled={applying || busy || !ip || zones.boxes.length === 0}>
         {applying ? 'Setting…' : 'Set on meter'}
       </button>
+      <button class="action" onclick={saveAsTraining}
+              disabled={saving || busy || !zones.training_enabled || zones.boxes.every((b) => labelOf(b) === 'skip')}>
+        {saving ? 'Saving…' : 'Save as training data'}
+      </button>
     </div>
+    {#if !zones.training_enabled}
+      <p class="caption">Training data is off. Set TRAINING_HOST_DIR to a folder on this computer and restart the app.</p>
+    {/if}
+    {#if saved}
+      <p class="result" class:bad={!saved.ok} role={saved.ok ? 'status' : 'alert'}>{saved.text}</p>
+    {/if}
     {#if !ip}
       <p class="caption">The meter has not reported its IP address yet, so zones cannot be set.</p>
     {/if}
@@ -117,7 +148,7 @@
 
   {#if zones.boxes.length}
     <h2 class="section-head">Zones, left to right</h2>
-    <p class="caption">Each zone shows the digit this server reads in it.</p>
+    <p class="caption">Each zone shows the digit this server reads. Correct a label before you save it as training data; zones set to skip are left out.</p>
     <ol class="zone-list">
       {#each zones.boxes as b (b.index)}
         <li>
@@ -129,8 +160,11 @@
               <span class="nodigit" aria-label="reads {b.digit ?? 'nothing'}">{readLabel(b.digit)}</span>
             {/if}
           </span>
-          <span class="dims">{Math.round(b.w)} × {Math.round(b.h)} px at {Math.round(b.x)}, {Math.round(b.y)}</span>
-          <span class="conf"><Segments text={confidenceLabel(b.conf).replace('%', '')} label="{confidenceLabel(b.conf)} confidence" /><span class="pct" aria-hidden="true">%</span></span>
+          <span class="dims">{Math.round(b.w)} × {Math.round(b.h)} px at {Math.round(b.x)}, {Math.round(b.y)}<br>box {confidenceLabel(b.conf)}</span>
+          <select class="label" class:changed={labelOf(b) !== defaultLabel(b)} aria-label="Label for zone {b.index}"
+                  value={labelOf(b)} onchange={(e) => (edits[keyOf(b)] = e.currentTarget.value)}>
+            {#each LABEL_CHOICES as c (c.value)}<option value={c.value}>{c.text}</option>{/each}
+          </select>
         </li>
       {/each}
     </ol>

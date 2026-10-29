@@ -195,6 +195,23 @@ validation, and retained replays of an image the app already has, are not archiv
 which is git-ignored. The folder grows without limit, so prune it yourself. To label the photos
 in CVAT, upload a device's folder as the task's images.
 
+### Training data from the Suggested zones tab (optional)
+
+Set `TRAINING_HOST_DIR` to a folder on the host to turn on **Save as training data**:
+
+```sh
+TRAINING_HOST_DIR=D:/meter-training docker compose up -d
+```
+
+Each zone has a label list: `0`-`9`, `blank`, `unsure`, or `skip`. A zone starts as what the
+server read, or `skip` when it read `?`. Correct the labels, then press the button. The app crops
+each labelled zone from the stored photo (raw grayscale pixels, as a PNG) and files it as
+`<dir>/<label>/<device-id>_<photo-time>_<zone>.png`. That is the folder-per-class layout
+`training/train.py --real <dir>` reads. Saving the same zone of the same photo again replaces the
+earlier file, even if its label changed. Files are written as `.part` and renamed when done.
+Without `TRAINING_HOST_DIR` the button is disabled; Compose still mounts an empty, git-ignored
+`server/training-data/` folder.
+
 ## Improving accuracy with real data
 
 ```sh

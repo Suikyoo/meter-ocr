@@ -36,6 +36,19 @@ export async function applyZones(id) {
   return res.json()
 }
 
+export async function saveTrainingData(id, photo, labels) {
+  const url = `/api/devices/${encodeURIComponent(id)}/zones/training`
+  const res = await fetch(url, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ photo, labels }),
+  })
+  if (!res.ok) {
+    let detail = ''
+    try { detail = (await res.json()).detail } catch {}
+    throw new Error(typeof detail === 'string' && detail ? detail : `HTTP ${res.status}`)
+  }
+  return res.json()
+}
+
 // The version query changes with each new photo, so the browser never shows a stale one.
 export function imageUrl(id, version) {
   return `/api/devices/${encodeURIComponent(id)}/image?v=${encodeURIComponent(version)}`

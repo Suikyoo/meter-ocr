@@ -26,10 +26,13 @@ services:
       TZ: Asia/Manila
       # Set ARCHIVE_HOST_DIR to keep a copy of every device image on the host (see README).
       ARCHIVE_DIR: ${ARCHIVE_HOST_DIR:+/archive}
+      # Set TRAINING_HOST_DIR to save corrected digit crops from the Suggested zones tab.
+      TRAINING_DIR: ${TRAINING_HOST_DIR:+/training}
     volumes:
       - app-data:/data
       - ./models:/models:ro
       - ${ARCHIVE_HOST_DIR:-./archive}:/archive
+      - ${TRAINING_HOST_DIR:-./training-data}:/training
     depends_on:
       - mosquitto
     restart: unless-stopped

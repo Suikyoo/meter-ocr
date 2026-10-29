@@ -14,6 +14,7 @@ class Settings:
     detector_model: str | None = None
     archive_dir: str | None = None
     classifier_model: str | None = None
+    training_dir: str | None = None
 
 
 def load_settings() -> Settings:
@@ -27,4 +28,5 @@ def load_settings() -> Settings:
         detector_model=os.environ.get("DETECTOR_MODEL") or None,
         archive_dir=os.environ.get("ARCHIVE_DIR") or None,
         classifier_model=os.environ.get("CLASSIFIER_MODEL") or None,
+        training_dir=os.environ.get("TRAINING_DIR") or None,
     )

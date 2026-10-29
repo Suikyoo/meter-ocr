@@ -60,7 +60,7 @@ def client(tmp_path):
 
 def test_zones_no_image(client):
     body = client.get("/api/devices/meter-noimg/zones").json()
-    assert body == {"status": "no_image", "image": None, "detected_at": None, "model": None,
+    assert body == {"status": "no_image", "training_enabled": False, "image": None, "detected_at": None, "model": None,
                     "boxes": []}
 
 
