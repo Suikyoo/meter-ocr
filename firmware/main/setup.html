@@ -5,28 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meter setup</title>
 <style>
-  /* Shared Meter OCR palette; the device page stays self-contained and offline. */
+  /* Phosphor meter palette; this page stays self-contained and offline. */
   :root {
-    color-scheme: light dark;
-    --paper: #f4f2ec; --ink: #29262e; --muted: #625e67; --surface: #e9e5ef;
-    --rule: #c9c3d0; --violet: #b5a5ff; --violet-ink: #282333; --deep: #292631;
-    --amber: #ffd16c; --cyan: #48c8eb; --ghost: #aaa1c5;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --paper: #211f27; --ink: #f4f1f8; --muted: #c4bfcc; --surface: #302d37; --rule: #514b5a; --violet: #b5a5ff; --violet-ink: #282333; --deep: #17151c; --ghost: #4d465e; }
+    color-scheme: dark;
+    --paper: oklch(14% .025 152); --ink: oklch(88% .14 145); --muted: oklch(69% .075 150);
+    --surface: oklch(20% .032 151); --rule: oklch(36% .045 151); --accent: oklch(83% .19 144);
+    --accent-ink: oklch(18% .04 151); --green-dim: oklch(31% .04 151); --amber: oklch(86% .16 116);
+    --cyan: oklch(82% .12 205); --deep: oklch(12% .03 151);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.5 ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace; font-variant-numeric: tabular-nums; }
-  header { position: relative; overflow: hidden; padding: clamp(1.1rem, 4vw, 2.6rem) max(20px, calc((100vw - 1120px) / 2)); color: #f8f5fc; background: var(--deep); }
-  header::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 42%; pointer-events: none; opacity: .22; background: repeating-linear-gradient(135deg, transparent 0 22px, #b5a5ff 23px 24px); mask-image: linear-gradient(90deg, transparent, #000); }
-  h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(2.5rem, 7vw, 5.6rem); font-weight: 560; line-height: .9; letter-spacing: -.075em; }
-  h1::after { content: "FIELD CALIBRATION"; display: block; margin-top: 1rem; color: #c4bdce; font: 600 .72rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .13em; }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  header { position: relative; overflow: hidden; padding: clamp(1.1rem, 4vw, 2.6rem) max(20px, calc((100vw - 1120px) / 2)); color: var(--ink); background: var(--deep); }
+  header::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 42%; pointer-events: none; opacity: .22; background: radial-gradient(circle, var(--accent) 1px, transparent 1.15px) 0 0 / 8px 8px; mask-image: linear-gradient(90deg, transparent, oklch(0% 0 0)); }
+  h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(2.5rem, 7vw, 5.6rem); font-weight: 760; line-height: .9; letter-spacing: -.075em; }
+  h1::after { content: "FIELD CALIBRATION"; display: block; margin-top: 1rem; color: var(--muted); font: 600 .72rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .13em; }
   main { width: min(100%, 1160px); margin: 0 auto; padding: clamp(1.2rem, 3vw, 2.5rem) clamp(1rem, 4vw, 3rem) 4rem; }
   p { max-width: 70ch; color: var(--muted); }
   main > div:first-child { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1.2rem 0 .8rem; }
   main > p { margin: .8rem 0 1.3rem; }
   #stage { position: relative; display: block; width: 100%; overflow: hidden; touch-action: none; padding: 7px; border: 1px solid var(--rule); background: var(--deep); }
-  #stage img { display: block; width: 100%; max-width: 100%; min-height: 180px; object-fit: contain; background: #16141a; }
+  #stage img { display: block; width: 100%; max-width: 100%; min-height: 180px; object-fit: contain; background: var(--deep); }
   #stage canvas { position: absolute; inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); cursor: crosshair; }
   fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: .8rem 1.25rem; margin: 1.5rem 0; padding: 1rem 0 0; border: 0; border-top: 1px solid var(--rule); }
   legend { padding: 0 .7rem 0 0; font-size: 1.3rem; font-weight: 650; letter-spacing: -.04em; }
@@ -37,10 +35,10 @@
   button:hover { background: var(--surface); }
   button:active { transform: translateY(1px); }
   #tool-digit, #tool-anchor { border-radius: 999px; }
-  button.active { border-color: var(--violet); background: var(--violet); color: var(--violet-ink); }
-  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
-  #save { min-width: 9rem; border-color: var(--violet); background: var(--violet); color: var(--violet-ink); }
-  #save:hover { background: #c5b9ff; }
+  button.active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  #save { min-width: 9rem; border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+  #save:hover { background: oklch(88% .16 144); }
   #status { display: inline-flex; align-items: center; min-height: 46px; margin-left: .5rem; font-weight: 650; }
   #reading { color: var(--muted); font: .8rem/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
   #value svg { display: block; width: min(100%, 26rem); height: auto; margin: .6rem 0; }
@@ -48,9 +46,9 @@
   #crops { display: flex; flex-wrap: wrap; gap: .8rem; }
   #crops svg { display: block; width: 2rem; height: auto; margin: 0 auto .2rem; }
   #crops .seg { fill: var(--ghost); } #crops .seg.lit { fill: var(--ink); }
-  #crops canvas { image-rendering: pixelated; width: 40px; height: 64px; margin: 2px; border: 1px solid var(--rule); background: #000; }
+  #crops canvas { image-rendering: pixelated; width: 40px; height: 64px; margin: 2px; border: 1px solid var(--rule); background: var(--deep); }
   #crops div { min-width: 3.5rem; padding: .55rem; text-align: center; font: .78rem/1.3 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--muted); background: var(--surface); }
-  #status:not(:empty) { color: var(--violet-ink); }
+  #status:not(:empty) { color: var(--accent); }
   @media (max-width: 34rem) {
     header { padding-inline: 1rem; }
     main { padding-inline: 1rem; }
@@ -141,14 +139,14 @@ function draw() {
   ctx.lineJoin = 'round';
   const box = (r, color, label) => {
     const lw0 = ctx.lineWidth;
-    ctx.lineWidth = lw0 * 3; ctx.strokeStyle = '#000';
+    ctx.lineWidth = lw0 * 3; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--deep').trim();
     ctx.strokeRect(r.x, r.y, r.w, r.h);
     ctx.lineWidth = lw0; ctx.strokeStyle = ctx.fillStyle = color;
     ctx.strokeRect(r.x, r.y, r.w, r.h);
     const tag = (text, y, size) => {
       const lw = ctx.lineWidth;
       ctx.font = `700 ${size}px ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace`;
-      ctx.lineWidth = lw * 3; ctx.strokeStyle = '#000';
+      ctx.lineWidth = lw * 3; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--deep').trim();
       ctx.strokeText(text, r.x, y);
       ctx.lineWidth = lw; ctx.fillStyle = color; ctx.fillText(text, r.x, y);
     };
@@ -160,10 +158,10 @@ function draw() {
   sortDigits();
   digits.forEach((r, i) => {
     const p = preds.length === digits.length ? preds[i] : null;
-    box(r, '#ffd16c', p ? { top: CLASSES[p.cls], bottom: `${(p.conf * 100).toFixed(0)}%` } : String(i + 1));
+    box(r, getComputedStyle(document.documentElement).getPropertyValue('--amber').trim(), p ? { top: CLASSES[p.cls], bottom: `${(p.conf * 100).toFixed(0)}%` } : String(i + 1));
   });
-  if (anchor) box(anchor, '#48c8eb', 'anchor');
-  if (drag) box(drag.rect, '#ffffff');
+  if (anchor) box(anchor, getComputedStyle(document.documentElement).getPropertyValue('--cyan').trim(), 'anchor');
+  if (drag) box(drag.rect, getComputedStyle(document.documentElement).getPropertyValue('--ink').trim());
 }
 
 // Most significant digit first, i.e. left to right.

@@ -41,18 +41,18 @@
   }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .casing {
-    fill: none; stroke: #000; stroke-width: 3px; vector-effect: non-scaling-stroke;
+    fill: none; stroke: var(--accent-ink); stroke-width: 3px; vector-effect: non-scaling-stroke;
   }
   .zone {
     fill: none; stroke: var(--zone); stroke-width: 2px; vector-effect: non-scaling-stroke;
   }
   .read {
-    fill: var(--zone); stroke: #000; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round;
+    fill: var(--zone); stroke: var(--accent-ink); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round;
     font-weight: 700; text-anchor: middle; font-family: inherit;
   }
   .badge-bg { fill: var(--zone); }
   .badge-text {
-    fill: #1b2316; font-weight: 700; text-anchor: middle; dominant-baseline: central;
+    fill: var(--accent-ink); font-weight: 700; text-anchor: middle; dominant-baseline: central;
     font-family: inherit; font-variant-numeric: lining-nums;
   }
 </style>

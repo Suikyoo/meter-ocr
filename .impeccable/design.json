@@ -1,62 +1,67 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-26T00:00:00Z",
-  "title": "Design System: Meter OCR",
+  "generatedAt": "2026-11-26T15:41:43Z",
+  "title": "Design System: Meter OCR — Phosphor Dither",
   "extensions": {
     "colorMeta": {
-      "surface": {
-        "displayName": "Raised Charcoal",
-        "canonical": "#151518",
-        "role": "neutral"
-      },
-      "paper": {
-        "displayName": "Night Canvas",
-        "canonical": "#0b0b0d",
-        "role": "neutral"
-      },
-      "amber": {
-        "displayName": "Zone Amber",
-        "canonical": "#ffb36f",
+      "zone": {
+        "displayName": "Digit Zone",
+        "canonical": "oklch(86% .16 116)",
         "role": "secondary"
       },
-      "cyan": {
-        "displayName": "Anchor Cyan",
-        "canonical": "#48c8eb",
+      "rule": {
+        "displayName": "Panel Rule",
+        "canonical": "oklch(36% .045 151)",
+        "role": "neutral"
+      },
+      "anchor": {
+        "displayName": "Calibration Anchor",
+        "canonical": "oklch(82% .12 205)",
         "role": "secondary"
       },
       "ink": {
-        "displayName": "Warm White",
-        "canonical": "#f4f0e9",
+        "displayName": "Phosphor Text",
+        "canonical": "oklch(88% .14 145)",
         "role": "primary"
       },
       "muted": {
-        "displayName": "Soft Gray",
-        "canonical": "#aaa6a0",
+        "displayName": "Dim Phosphor",
+        "canonical": "oklch(69% .075 150)",
         "role": "neutral"
       },
-      "rule": {
-        "displayName": "Contour Rule",
-        "canonical": "#39383b",
+      "glass": {
+        "displayName": "Meter Glass",
+        "canonical": "oklch(20% .032 151)",
         "role": "neutral"
       },
-      "orange": {
-        "displayName": "Signal Orange",
-        "canonical": "#ff6b16",
+      "canvas": {
+        "displayName": "Cabinet Canvas",
+        "canonical": "oklch(14% .025 152)",
+        "role": "neutral"
+      },
+      "ghost": {
+        "displayName": "Unlit Segment",
+        "canonical": "oklch(31% .04 151)",
+        "role": "neutral"
+      },
+      "phosphor": {
+        "displayName": "Signal Green",
+        "canonical": "oklch(83% .19 144)",
         "role": "primary"
       }
     },
     "typographyMeta": {
       "body": {
         "displayName": "Body",
-        "purpose": "System monospace UI voice inspired by Peaches, with tracked labels and warm readable copy."
+        "purpose": "System sans interface voice, distinct from the mono technical controls."
       },
       "display": {
         "displayName": "Display",
-        "purpose": "Heavy uppercase monospaced headings that carry the dashboard identity."
+        "purpose": "Confident system sans headings; actual readings keep the authored seven-segment display."
       },
       "technical": {
         "displayName": "Technical",
-        "purpose": "Monospaced device IDs, timestamps, and measurements."
+        "purpose": "Monospaced device IDs, timestamps, and compact instrument controls."
       },
       "segments": {
         "displayName": "Segment numerals",
@@ -66,24 +71,19 @@
     "shadows": [],
     "motion": [
       {
-        "name": "instrument-trace",
-        "value": "1.2s cubic-bezier(0.16,1,0.3,1)",
-        "purpose": "Draw the technical measurement route once on index entry; reduced motion shows it complete immediately."
-      },
-      {
+        "purpose": "Switch between one-bit ordered dither, four-tone halftone, and a green photo treatment.",
         "name": "image-treatment",
-        "value": "300ms opacity transition",
-        "purpose": "Acknowledge the user-selected Lines, Dots, Grid, or Image treatment."
+        "value": "user-selected, 240ms opacity"
       },
       {
+        "purpose": "Inspect the meter face, with reduced-motion support.",
         "name": "hero-zoom",
-        "value": "user-controlled image scale",
-        "purpose": "Inspect the instrument photograph; transitions respect reduced-motion."
+        "value": "user-controlled image scale"
       },
       {
+        "purpose": "Mark a loading state; disabled under prefers-reduced-motion.",
         "name": "loading-pulse",
-        "value": "1.4s opacity pulse",
-        "purpose": "Mark a loading state; disabled under prefers-reduced-motion."
+        "value": "1.4s opacity pulse"
       }
     ],
     "breakpoints": [
@@ -103,55 +103,55 @@
   },
   "components": [
     {
-      "name": "Masthead",
-      "kind": "nav",
       "refersTo": "masthead",
-      "description": "Compact site identity and return navigation above the editorial index or device view.",
-      "html": "<header class=\"ds-masthead\"><a href=\"#\">Meter<span>OCR</span></a><small>Electricity monitoring</small></header>",
-      "css": ".ds-masthead { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:4.75rem; border-bottom:1px solid #c5c2b9; color:#262421; font:400 1rem/1.45 system-ui,sans-serif; } .ds-masthead a { color:inherit; font-size:1.65rem; font-weight:750; letter-spacing:-.065em; text-decoration:none; } .ds-masthead a span { margin-left:.2rem; font:700 .63rem ui-monospace,monospace; } .ds-masthead small { color:#605c57; } .ds-masthead a:focus-visible { outline:3px solid #b5a5ff; outline-offset:3px; }"
+      "name": "Instrument Masthead",
+      "html": "<header class=\"ds-masthead\"><a href=\"#\">Meter OCR</a><small>Electricity monitoring</small></header>",
+      "css": ".ds-masthead{display:flex;align-items:center;justify-content:space-between;min-height:4.75rem;padding:1rem;background:oklch(20% .032 151);color:oklch(88% .14 145);font:400 1rem/1.5 system-ui,sans-serif}",
+      "description": "Compact product identity and return navigation, styled as a meter cabinet bezel.",
+      "kind": "nav"
     },
     {
-      "name": "Fleet Register Row",
-      "kind": "nav",
+      "refersTo": "cover-art",
+      "name": "Dither Study",
+      "html": "<canvas aria-label=\"Ordered-dither meter image in green phosphor\"></canvas>",
+      "css": ".ds-dither{image-rendering:pixelated;background:oklch(20% .032 151);color:oklch(83% .19 144)}",
+      "description": "Local meter artwork quantized into an adjustable one-bit phosphor image.",
+      "kind": "custom"
+    },
+    {
       "refersTo": "device-row",
-      "description": "A meter name, connection state, latest reading, and direct route to its detail view.",
-      "html": "<a class=\"ds-register-row\" href=\"#\"><strong>Kitchen meter</strong><span>● online</span><b>12,345 kWh</b><i>↗</i></a>",
-      "css": ".ds-register-row { display:grid; grid-template-columns:1.25fr .6fr .8fr 2.25rem; align-items:center; gap:1rem; min-height:5.75rem; padding:1rem 0; border-bottom:1px solid #c5c2b9; color:#262421; text-decoration:none; } .ds-register-row strong { font-size:1.4rem; font-weight:600; letter-spacing:-.045em; } .ds-register-row span { color:#316548; font: .78rem ui-monospace,monospace; } .ds-register-row b { text-align:right; font-size:1.8rem; font-weight:550; } .ds-register-row i { display:grid; place-items:center; width:2rem; height:2rem; border:1px solid #c5c2b9; border-radius:50%; font-style:normal; } .ds-register-row:hover i { background:#b5a5ff; } .ds-register-row:focus-visible { outline:3px solid #b5a5ff; outline-offset:3px; }"
+      "name": "Fleet Register Row",
+      "html": "<a class=\"ds-register-row\" href=\"#\"><strong>Kitchen meter</strong><span>Online</span><b>12,345 kWh</b></a>",
+      "css": ".ds-register-row{display:grid;grid-template-columns:1.25fr .6fr .8fr 2.25rem;align-items:center;min-height:5.8rem;border-bottom:1px solid oklch(36% .045 151);color:oklch(88% .14 145);text-decoration:none} .ds-register-row b{color:oklch(83% .19 144);font:600 1.5rem ui-monospace,monospace}",
+      "description": "Meter name, connection state, current reading, and route to its detail view.",
+      "kind": "nav"
     },
     {
-      "name": "Reading Instrument",
-      "kind": "custom",
       "refersTo": "total-panel",
-      "description": "Violet consumption field with meter-authored seven-segment numerals and supporting unit text.",
+      "name": "Reading Instrument",
       "html": "<section class=\"ds-reading\"><small>Consumption</small><strong>12.34</strong><span>kWh used today</span></section>",
-      "css": ".ds-reading { display:flex; flex-direction:column; gap:1rem; min-height:20rem; padding:2rem; background:#b5a5ff; color:#262034; } .ds-reading small { font: .8rem ui-monospace,monospace; } .ds-reading strong { font:600 4rem/1 system-ui,sans-serif; letter-spacing:-.06em; } .ds-reading span { font-size:1.1rem; }"
+      "css": ".ds-reading{padding:2rem;background:oklch(20% .032 151);color:oklch(88% .14 145);border:1px solid oklch(36% .045 151)} .ds-reading strong{color:oklch(83% .19 144)}",
+      "description": "Dark meter glass with lit and ghost seven-segment energy numerals.",
+      "kind": "custom"
     },
     {
-      "name": "Interval Controls",
-      "kind": "button",
-      "refersTo": "periods",
-      "description": "Five time partitions; the selected range is visibly pressed and programmatically marked.",
-      "html": "<div class=\"ds-periods\"><button>Hourly</button><button aria-pressed=\"true\">Daily</button><button>Weekly</button></div>",
-      "css": ".ds-periods { display:flex; gap:.4rem; } .ds-periods button { flex:1; min-height:2.75rem; padding:.4rem .65rem; border:1px solid #c5c2b9; border-radius:2rem; background:transparent; color:#262421; font:550 .9rem system-ui,sans-serif; } .ds-periods button[aria-pressed=true] { border-color:#262421; background:#262421; color:#f5f3ed; } .ds-periods button:hover { background:#b5a5ff; color:#262034; } .ds-periods button:focus-visible { outline:3px solid #b5a5ff; outline-offset:3px; }"
-    },
-    {
-      "name": "Camera Zone Plate",
-      "kind": "custom",
       "refersTo": "photo-plate",
-      "description": "Camera image inside a dark frame with amber digit-zone outlines and labels.",
-      "html": "<div class=\"ds-zone-plate\"><div role=\"img\" aria-label=\"Meter image with one marked digit zone\"></div><span>1</span></div>",
-      "css": ".ds-zone-plate { position:relative; padding:6px; background:#262421; } .ds-zone-plate div { min-height:12rem; background:repeating-linear-gradient(135deg,#ded8e4 0 20px,#d4cedb 20px 40px); } .ds-zone-plate span { position:absolute; top:1rem; left:1rem; padding:.2rem .4rem; background:#ffd16c; color:#262034; font:700 .8rem ui-monospace,monospace; }"
+      "name": "Camera Zone Plate",
+      "html": "<div class=\"ds-zone-plate\"><div role=\"img\" aria-label=\"Meter image with a marked digit zone\"></div><span>1</span></div>",
+      "css": ".ds-zone-plate{padding:6px;background:oklch(20% .032 151)} .ds-zone-plate span{background:oklch(86% .16 116);color:oklch(18% .04 151)}",
+      "description": "Camera image with distinct zone and anchor drawing colors.",
+      "kind": "custom"
     }
   ],
   "narrative": {
-    "northStar": "Nocturnal meter instrument",
-    "overview": "A dark contour-line dashboard adapts Peaches' orange focal interaction and monospaced typography for a live meter network. Warm white readings and focused orange controls sit on a near-black canvas; consumption remains in the authored seven-segment display.",
+    "northStar": "Digital meter / phosphor dither",
+    "overview": "A digital-meter interface pairs deep green-black glass with phosphor foreground, true seven-segment readings, and an adjustable ordered-dither rendering of the meter study. Sans interface typography distinguishes the product from mono-led analytics dashboards.",
     "keyCharacteristics": [
-      "Near-black canvas with subtle contour lines and orange signal accents.",
-      "Peaches-inspired monospaced typography with bold uppercase display headings and tracked labels.",
-      "Consumption totals use the authored seven-segment display.",
-      "Device pages and calibration retain their full workflows and stack at narrow widths.",
-      "The on-device setup page stays self-contained with system fonts."
+      "Dark green-black cabinet surfaces with OKLCH phosphor text and signal green.",
+      "System sans interface type; mono reserved for technical details and controls.",
+      "Ordered one-bit dither and four-tone Bayer halftone are user-adjustable image treatments.",
+      "Consumption remains in the authored seven-segment display.",
+      "The device setup page uses the same self-contained digital meter visual system."
     ],
     "rules": [],
     "dos": [

@@ -1,71 +1,71 @@
 ---
 name: Meter OCR
-description: A nocturnal meter dashboard with Peaches-inspired contour lines, monospaced wayfinding, an electric orange signal, and seven-segment readings.
+description: A digital meter interface with a phosphor green display, ordered-dither imagery, and authentic seven-segment readings.
 colors:
-  paper: "#0b0b0d"
-  ink: "#f4f0e9"
-  muted: "#aaa6a0"
-  surface: "#151518"
-  rule: "#39383b"
-  orange: "#ff6b16"
-  orange-ink: "#17100b"
-  amber: "#ffb36f"
+  canvas: "oklch(14% .025 152)"
+  glass: "oklch(20% .032 151)"
+  ink: "oklch(88% .14 145)"
+  muted: "oklch(69% .075 150)"
+  rule: "oklch(36% .045 151)"
+  phosphor: "oklch(83% .19 144)"
+  phosphor-ink: "oklch(18% .04 151)"
+  ghost: "oklch(31% .04 151)"
+  zone: "oklch(86% .16 116)"
+  anchor: "oklch(82% .12 205)"
 typography:
   body:
-    fontFamily: "ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace"
+    fontFamily: "system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.5
   display:
-    fontFamily: "ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace"
-    fontWeight: 560
-    letterSpacing: "-0.09em"
+    fontFamily: "system-ui, sans-serif"
+    fontWeight: 760
+    letterSpacing: "-0.085em"
   technical:
-    fontFamily: "ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace"
+    fontFamily: "ui-monospace, 'Cascadia Mono', Consolas, monospace"
     fontSize: "0.77rem"
 rounded:
-  controls: "2px"
+  controls: "4px"
 spacing:
-  gutter: "clamp(1.05rem, 3.7vw, 4rem)"
-  block: "clamp(1.6rem, 3.5vw, 3.6rem)"
+  gutter: "clamp(1rem, 3.8vw, 3.8rem)"
+  block: "clamp(1.7rem, 3.5vw, 3.5rem)"
 components:
   action:
     minHeight: "44px"
     border: "1px solid {colors.rule}"
-  hero-field:
-    backgroundColor: "{colors.surface}"
-  overlay:
-    color: "{colors.orange}"
+  meter-glass:
+    backgroundColor: "{colors.glass}"
+  digit-overlay:
+    color: "{colors.zone}"
 ---
 
 # Meter OCR design system
 
-The visual system takes Peaches' dark contour-line canvas, orange focal interaction, and crisp monospaced microtype as cues for a meter dashboard. Type carries the visual identity: uppercase mono display headings, widely tracked labels, and the existing seven-segment energy numerals.
+Meter OCR borrows its visual language from the digital meter itself: dark LCD glass, illuminated phosphor numerals, a fine pixel pitch, and measurements arranged like an instrument face. Ordered dithering turns the meter study into a monochrome signal image. The result stays readable as a utility dashboard and visually separate from general purpose analytics products.
 
-## Palette
+## Color
 
-The web app uses near-black `#0b0b0d`, warm white `#f4f0e9`, muted `#aaa6a0`, raised charcoal `#151518`, and rule `#39383b`. Electric orange `#ff6b16` marks the primary action and selected image treatment; softer amber `#ffb36f` marks suggested digit zones on photographs. Thin contour lines give depth to the canvas without competing with meter information.
+The interface uses deep green-black `oklch(14% .025 152)` for the cabinet canvas and `oklch(20% .032 151)` for raised glass surfaces. Warm phosphor green `oklch(88% .14 145)` carries primary text; brighter signal green `oklch(83% .19 144)` highlights readings, selected controls, and the dither image. Muted green `oklch(69% .075 150)` and dim segment green `oklch(31% .04 151)` handle secondary information and unlit display cells. The palette is authored in OKLCH for consistent perceptual spacing.
 
-The setup page carries the same paper, ink, violet, and deep tones in a self-contained stylesheet because it is served directly by the device. Its digit-box and anchor drawing tools remain amber and cyan so they are easy to distinguish over camera images.
+Suggested digit boxes use readable yellow-green `oklch(86% .16 116)`; the setup anchor uses cyan `oklch(82% .12 205)` so the two drawing tools stay distinct over camera photos.
 
 ## Type and number display
 
-The interface uses `ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace` throughout, giving the dashboard Peaches' precise, technical lettering without remote font requests. Display headings are uppercase and heavy; labels are small and tracked. Device IDs, measurements, and timestamps stay legible at compact sizes. Consumption readings continue to use the authored seven-segment SVG component, with units set in text.
+Interface copy and headings use the system sans stack `system-ui, sans-serif`, with a confident, broad headline treatment. Technical IDs, timestamps, and compact controls use `ui-monospace, 'Cascadia Mono', Consolas, monospace`. Only meter values use the authored seven-segment SVG component. This separation makes the interface approachable while keeping the reading unmistakably digital. The device setup page follows the same type roles and needs no network fonts.
 
-## Layout
+## Layout and image treatment
 
-- The index opens on a dark contour-line canvas with a bold instrument headline and an image that can be revealed through selectable treatments. The fleet register sits directly below and spans a wide desktop canvas.
-- Device pages place the consumption instrument beside the usage history at desktop widths; the sections stack on narrow screens.
-- Suggested zones pair the camera image with a review and action panel, then place editable digit labels below.
-- The on-device setup page uses a high-contrast calibration masthead, image drawing surface, configuration fields, and last-reading crops in one scrollable workflow.
-- Outer gutters and display sizes scale fluidly. At mobile widths, content becomes one column, rows simplify, and controls retain at least 44px touch height.
+- The index pairs a short, large meter headline with an instrument image rendered as ordered one-bit phosphor dither. The fleet register begins directly below it.
+- Dither threshold is user-adjustable. Four-tone halftone and a green-toned photo view are available as alternate image modes; zoom is user-controlled.
+- Device pages pair the seven-segment consumption instrument with usage history on wide screens and stack the sections on narrow screens.
+- Suggested zones pair the camera image with review actions and editable digit labels.
+- The on-device setup page is self-contained, with the same dark green glass, phosphor focus color, and responsive calibration controls.
 
 ## Interaction and accessibility
 
-Preserve all existing routes, polling, controls, API behavior, and setup drawing interactions. Use visible keyboard focus, descriptive labels, text alongside status marks, and reduced-motion support. Keep text and controls legible against the dark canvas. Hero-image zoom is user controlled. Zone overlays use amber; cyan only marks the setup-page anchor.
-
-The index hero draws a quiet instrument trace once on entry. Visitors can switch its image treatment between Lines, Dots, Grid, and Image, or magnify the meter face. Reduced motion shows the completed trace immediately; nothing animates continuously or delays access to readings.
+Preserve existing routes, polling, controls, API behavior, and setup drawing interactions. Keep keyboard focus visible, labels descriptive, statuses readable as text and shape, and contrast at WCAG AA. Respect reduced motion. The image canvas is decorative and receives an accessible description; all rendering modes remain user-selectable. The app defaults to dark meter glass in every environment.
 
 ## Image provenance
 
-server/frontend/public/meter-study.png is an original AI-generated instrument study created for this project with OpenAI image generation on 2026-11-25. It contains no third-party image or logo.
+`server/frontend/public/meter-study.png` is an original AI-generated instrument study created for this project with OpenAI image generation on 2026-11-25. It contains no third-party image or logo.
