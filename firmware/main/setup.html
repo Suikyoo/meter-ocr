@@ -16,7 +16,7 @@
     :root { --paper: #211f27; --ink: #f4f1f8; --muted: #c4bfcc; --surface: #302d37; --rule: #514b5a; --violet: #b5a5ff; --violet-ink: #282333; --deep: #17151c; --ghost: #4d465e; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.5 system-ui, "Segoe UI", Roboto, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.5 ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace; font-variant-numeric: tabular-nums; }
   header { position: relative; overflow: hidden; padding: clamp(1.1rem, 4vw, 2.6rem) max(20px, calc((100vw - 1120px) / 2)); color: #f8f5fc; background: var(--deep); }
   header::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 42%; pointer-events: none; opacity: .22; background: repeating-linear-gradient(135deg, transparent 0 22px, #b5a5ff 23px 24px); mask-image: linear-gradient(90deg, transparent, #000); }
   h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(2.5rem, 7vw, 5.6rem); font-weight: 560; line-height: .9; letter-spacing: -.075em; }
@@ -137,7 +137,7 @@ function setTool(t) {
 function draw() {
   cv.width = img.naturalWidth; cv.height = img.naturalHeight;
   ctx.lineWidth = Math.max(2, cv.width / 300);
-  ctx.font = `700 ${Math.round(cv.width / 22)}px system-ui, sans-serif`;
+  ctx.font = `700 ${Math.round(cv.width / 22)}px ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace`;
   ctx.lineJoin = 'round';
   const box = (r, color, label) => {
     const lw0 = ctx.lineWidth;
@@ -147,7 +147,7 @@ function draw() {
     ctx.strokeRect(r.x, r.y, r.w, r.h);
     const tag = (text, y, size) => {
       const lw = ctx.lineWidth;
-      ctx.font = `700 ${size}px system-ui, sans-serif`;
+      ctx.font = `700 ${size}px ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace`;
       ctx.lineWidth = lw * 3; ctx.strokeStyle = '#000';
       ctx.strokeText(text, r.x, y);
       ctx.lineWidth = lw; ctx.fillStyle = color; ctx.fillText(text, r.x, y);
