@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-26T15:41:43Z",
+  "generatedAt": "2026-11-26T16:48:23Z",
   "title": "Design System: Meter OCR — Phosphor Dither",
   "extensions": {
     "colorMeta": {
@@ -53,11 +53,11 @@
     "typographyMeta": {
       "body": {
         "displayName": "Body",
-        "purpose": "System sans interface voice, distinct from the mono technical controls."
+        "purpose": "VT323 terminal lettering runs throughout the interface for a unified retro voice."
       },
-      "display": {
-        "displayName": "Display",
-        "purpose": "Confident system sans headings; actual readings keep the authored seven-segment display."
+    "display": {
+      "displayName": "Display",
+        "purpose": "Bundled VT323 terminal face for all interface text; meter readings use authored seven-segment SVG."
       },
       "technical": {
         "displayName": "Technical",
@@ -71,9 +71,9 @@
     "shadows": [],
     "motion": [
       {
-        "purpose": "Switch between one-bit ordered dither, four-tone halftone, and a green photo treatment.",
-        "name": "image-treatment",
-        "value": "user-selected, 240ms opacity"
+        "purpose": "Shift the ordered dither matrix through four phases for a live signal texture.",
+        "name": "dither-phase",
+        "value": "260ms phase interval"
       },
       {
         "purpose": "Inspect the meter face, with reduced-motion support.",
@@ -105,8 +105,8 @@
     {
       "refersTo": "masthead",
       "name": "Instrument Masthead",
-      "html": "<header class=\"ds-masthead\"><a href=\"#\">Meter OCR</a><small>Electricity monitoring</small></header>",
-      "css": ".ds-masthead{display:flex;align-items:center;justify-content:space-between;min-height:4.75rem;padding:1rem;background:oklch(20% .032 151);color:oklch(88% .14 145);font:400 1rem/1.5 system-ui,sans-serif}",
+      "html": "<header class=\"ds-masthead\"><a href=\"#\">Meter OCR</a></header>",
+      "css": ".ds-masthead{display:flex;align-items:center;justify-content:space-between;min-height:4.75rem;padding:1rem;background:oklch(20% .032 151);color:oklch(88% .14 145);font:400 1.1rem/1.45 VT323,monospace}",
       "description": "Compact product identity and return navigation, styled as a meter cabinet bezel.",
       "kind": "nav"
     },
@@ -115,14 +115,14 @@
       "name": "Dither Study",
       "html": "<canvas aria-label=\"Ordered-dither meter image in green phosphor\"></canvas>",
       "css": ".ds-dither{image-rendering:pixelated;background:oklch(20% .032 151);color:oklch(83% .19 144)}",
-      "description": "Local meter artwork quantized into an adjustable one-bit phosphor image.",
+      "description": "Local meter artwork quantized into a live-animated one-bit phosphor image.",
       "kind": "custom"
     },
     {
       "refersTo": "device-row",
       "name": "Fleet Register Row",
       "html": "<a class=\"ds-register-row\" href=\"#\"><strong>Kitchen meter</strong><span>Online</span><b>12,345 kWh</b></a>",
-      "css": ".ds-register-row{display:grid;grid-template-columns:1.25fr .6fr .8fr 2.25rem;align-items:center;min-height:5.8rem;border-bottom:1px solid oklch(36% .045 151);color:oklch(88% .14 145);text-decoration:none} .ds-register-row b{color:oklch(83% .19 144);font:600 1.5rem ui-monospace,monospace}",
+      "css": ".ds-register-row{display:grid;grid-template-columns:1.25fr .6fr .8fr 2.25rem;align-items:center;min-height:5.8rem;border-bottom:1px solid oklch(36% .045 151);color:oklch(88% .14 145);text-decoration:none;font-family:VT323,monospace} .ds-register-row b{color:oklch(83% .19 144);font:400 1.5rem VT323,monospace}",
       "description": "Meter name, connection state, current reading, and route to its detail view.",
       "kind": "nav"
     },
@@ -145,11 +145,11 @@
   ],
   "narrative": {
     "northStar": "Digital meter / phosphor dither",
-    "overview": "A digital-meter interface pairs deep green-black glass with phosphor foreground, true seven-segment readings, and an adjustable ordered-dither rendering of the meter study. Sans interface typography distinguishes the product from mono-led analytics dashboards.",
+    "overview": "A digital-meter interface pairs deep green-black glass with phosphor foreground, VT323 terminal typography throughout, true seven-segment readings, and a live ordered-dither rendering of the meter study.",
     "keyCharacteristics": [
       "Dark green-black cabinet surfaces with OKLCH phosphor text and signal green.",
-      "System sans interface type; mono reserved for technical details and controls.",
-      "Ordered one-bit dither and four-tone Bayer halftone are user-adjustable image treatments.",
+      "VT323 runs across all interface text; the enlarged base size preserves legibility.",
+      "The one-bit Bayer dither animates through four matrix phases without a threshold control.",
       "Consumption remains in the authored seven-segment display.",
       "The device setup page uses the same self-contained digital meter visual system."
     ],

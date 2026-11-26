@@ -8,15 +8,12 @@
   let error = $state(false)
   let now = $state(Date.now())
   let zoomed = $state(false)
-  let imageMode = $state('dither')
-  let threshold = $state(128)
   let sourceImage
   let rasterCanvas
   const online = $derived(devices?.filter((device) => device.online === true).length ?? 0)
-  const IMAGE_MODES = [['dither', 'Dither'], ['halftone', 'Halftone'], ['photo', 'Photo']]
   const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
-  function renderTreatment(mode = imageMode, cut = threshold) {
+  function renderDither(phase = 0) {
     if (!sourceImage?.complete || !sourceImage.naturalWidth || !rasterCanvas) return
     const width = 384
     const height = Math.round(width * sourceImage.naturalHeight / sourceImage.naturalWidth)
@@ -36,14 +33,13 @@
     }
     const foreground = color('--accent')
     const background = color('--surface')
-    const levels = mode === 'dither' ? 2 : 4
     const data = pixels.data
     for (let y = 0; y < height; y += 1) {
       for (let x = 0; x < width; x += 1) {
         const index = (y * width + x) * 4
-        const luminance = (data[index] * 0.2126 + data[index + 1] * 0.7152 + data[index + 2] * 0.0722 + 127 - cut) / 255
-        const thresholdOffset = (BAYER_4[(y % 4) * 4 + (x % 4)] / 16 - 0.5) / (levels - 1)
-        const value = Math.max(0, Math.min(levels - 1, Math.floor((luminance + thresholdOffset) * levels))) / (levels - 1)
+        const luminance = (data[index] * 0.2126 + data[index + 1] * 0.7152 + data[index + 2] * 0.0722) / 255
+        const matrixIndex = ((y + phase) % 4) * 4 + ((x + phase) % 4)
+        const value = luminance > BAYER_4[matrixIndex] / 16 ? 1 : 0
         for (let channel = 0; channel < 3; channel += 1) {
           data[index + channel] = Math.round(background[channel] + (foreground[channel] - background[channel]) * value)
         }
@@ -54,9 +50,17 @@
   }
 
   $effect(() => {
-    const mode = imageMode
-    const cut = threshold
-    requestAnimationFrame(() => renderTreatment(mode, cut))
+    let phase = 0
+    let timer
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const animate = () => {
+      renderDither(phase)
+      if (reduceMotion) return
+      phase = (phase + 1) % 4
+      timer = setTimeout(animate, 260)
+    }
+    animate()
+    return () => clearTimeout(timer)
   })
 
   async function load() {
@@ -79,25 +83,13 @@
 <main id="main-content" tabindex="-1" class="shell index">
   <section class="cover" aria-labelledby="index-heading">
     <div class="cover-type">
-      <div class="cover-caption"><span class="registration" aria-hidden="true"></span> Network overview</div>
-      <h1 id="index-heading">Meter<br />index<span class="period">.</span></h1>
-      <p>Electricity readings and connection status across your meter network.</p>
+      <h1 id="index-heading">Meter<br />index</h1>
     </div>
     <div class="cover-visual">
-      <div class="cover-art" class:zoomed data-mode={imageMode}>
-        <img bind:this={sourceImage} class="meter-source" src="/meter-study.png" alt="Analog electricity meter, rendered in green phosphor pixels." width="1536" height="1024" fetchpriority="high" onload={() => renderTreatment()} />
-        <canvas bind:this={rasterCanvas} class="dither-canvas" class:hidden={imageMode === 'photo'} aria-hidden="true"></canvas>
-        <span class="screen-tag" aria-hidden="true">{imageMode === 'dither' ? '1 bit · ordered' : imageMode === 'halftone' ? '4 tone · Bayer' : 'optical view'}</span>
+      <div class="cover-art" class:zoomed>
+        <img bind:this={sourceImage} class="meter-source" src="/meter-study.png" alt="Analog electricity meter, rendered in green phosphor pixels." width="1536" height="1024" fetchpriority="high" onload={() => renderDither()} />
+        <canvas bind:this={rasterCanvas} class="dither-canvas" aria-hidden="true"></canvas>
         <button type="button" class="zoom-key" aria-label={zoomed ? 'Show full meter image' : 'Magnify meter image'} aria-pressed={zoomed} onclick={() => (zoomed = !zoomed)}>{zoomed ? '−' : '+'}</button>
-      </div>
-      <div class="image-tools" role="group" aria-label="Meter image treatment">
-        <span>Display mode</span>
-        {#each IMAGE_MODES as [mode, label] (mode)}
-          <button type="button" aria-pressed={imageMode === mode} class:active={imageMode === mode} onclick={() => (imageMode = mode)}>{label}</button>
-        {/each}
-        {#if imageMode !== 'photo'}
-          <label class="dither-strength"><span>Threshold</span><input type="range" min="50" max="205" step="1" bind:value={threshold} aria-label="Dither threshold" /></label>
-        {/if}
       </div>
     </div>
   </section>

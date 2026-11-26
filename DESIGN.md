@@ -14,16 +14,16 @@ colors:
   anchor: "oklch(82% .12 205)"
 typography:
   body:
-    fontFamily: "system-ui, sans-serif"
-    fontSize: "1rem"
+    fontFamily: "VT323, ui-monospace, monospace"
+    fontSize: "1.1rem"
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.45
   display:
-    fontFamily: "system-ui, sans-serif"
-    fontWeight: 760
-    letterSpacing: "-0.085em"
+    fontFamily: "VT323, ui-monospace, monospace"
+    fontWeight: 400
+    letterSpacing: "0.025em"
   technical:
-    fontFamily: "ui-monospace, 'Cascadia Mono', Consolas, monospace"
+    fontFamily: "VT323, ui-monospace, monospace"
     fontSize: "0.77rem"
 rounded:
   controls: "4px"
@@ -52,19 +52,24 @@ Suggested digit boxes use readable yellow-green `oklch(86% .16 116)`; the setup 
 
 ## Type and number display
 
-Interface copy and headings use the system sans stack `system-ui, sans-serif`, with a confident, broad headline treatment. Technical IDs, timestamps, and compact controls use `ui-monospace, 'Cascadia Mono', Consolas, monospace`. Only meter values use the authored seven-segment SVG component. This separation makes the interface approachable while keeping the reading unmistakably digital. The device setup page follows the same type roles and needs no network fonts.
+All frontend interface text uses the locally bundled VT323 terminal face, including navigation, labels, controls, headings, and body copy. The base size is slightly enlarged for legibility. Meter values keep the authored seven-segment SVG component. The font is self-hosted and does not require a network request. The device setup page keeps its existing self-contained font stack.
 
 ## Layout and image treatment
 
-- The index pairs a short, large meter headline with an instrument image rendered as ordered one-bit phosphor dither. The fleet register begins directly below it.
-- Dither threshold is user-adjustable. Four-tone halftone and a green-toned photo view are available as alternate image modes; zoom is user-controlled.
+- The index pairs a retro terminal headline with an instrument image rendered as ordered one-bit phosphor dither. The fleet register begins directly below it.
+- The 4 × 4 Bayer pattern shifts through four phases every 260 ms to animate the dither live; there is no threshold or image-mode control. Zoom is user-controlled.
+- Instrument headings use the bundled VT323 terminal face; meter values retain their dedicated seven-segment shape.
 - Device pages pair the seven-segment consumption instrument with usage history on wide screens and stack the sections on narrow screens.
 - Suggested zones pair the camera image with review actions and editable digit labels.
 - The on-device setup page is self-contained, with the same dark green glass, phosphor focus color, and responsive calibration controls.
 
 ## Interaction and accessibility
 
-Preserve existing routes, polling, controls, API behavior, and setup drawing interactions. Keep keyboard focus visible, labels descriptive, statuses readable as text and shape, and contrast at WCAG AA. Respect reduced motion. The image canvas is decorative and receives an accessible description; all rendering modes remain user-selectable. The app defaults to dark meter glass in every environment.
+Preserve existing routes, polling, controls, API behavior, and setup drawing interactions. Keep keyboard focus visible, labels descriptive, statuses readable as text and shape, and contrast at WCAG AA. Respect reduced motion. The image canvas is decorative and receives an accessible description. The app defaults to dark meter glass in every environment.
+
+## Font attribution
+
+VT323 by Peter Hull is bundled unmodified under the SIL Open Font License 1.1. The font file and full license are in `server/frontend/public/fonts/`.
 
 ## Image provenance
 

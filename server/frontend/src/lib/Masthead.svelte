@@ -10,8 +10,6 @@
     </a>
     {#if detail}
       <a class="home-link" href="#/"><span aria-hidden="true">←</span> All meters</a>
-    {:else}
-      <span class="masthead-caption">Electricity monitoring</span>
     {/if}
   </div>
 </header>
