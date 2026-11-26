@@ -85,91 +85,74 @@
 </script>
 
 {#if error}
-  <div class="banner" role="alert">Couldn't load. <button onclick={load}>Retry</button></div>
+  <div class="feedback failure" role="alert"><strong>Camera data unavailable</strong><button class="button" onclick={load}>Retry</button></div>
 {/if}
 
-<p class="caption">
-  Suggestions only. The meter reads the zones saved on its own setup page.
-  {#if ip}<a href="http://{ip}/" target="_blank" rel="noopener">Open meter setup <svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>{/if}
-</p>
+<div class="zone-workspace">
+  <section class="capture" aria-labelledby="capture-heading">
+    <div class="section-bar"><h2 id="capture-heading">Camera view</h2>{#if image}<span class="meta">{image.width} × {image.height} px</span>{/if}</div>
+    {#if image}
+      <div class="photo-plate">
+        {#key image.src}
+          <ZoneOverlay {image} boxes={zones.boxes} alt="Meter photo with {count} marked digit {count === 1 ? 'zone' : 'zones'}" />
+        {/key}
+      </div>
+      <p class="caption">
+        {#if zones.status === 'ok'}
+          {count} {count === 1 ? 'digit' : 'digits'} found · detected {since(zones.detected_at, now)} ago · {zones.model}
+        {:else}
+          Photo taken {since(zones.image.ts, now)} ago
+        {/if}
+      </p>
+    {/if}
+    {#if message}
+      <div class="feedback camera-notice"><span class="registration" aria-hidden="true"></span><div><strong>{message.title}</strong><p>{message.body}</p></div></div>
+    {:else if !zones && !error}
+      <p class="feedback" role="status">Loading camera view…</p>
+    {/if}
+  </section>
 
-{#if zones}
-  {#if image}
-    <section class="photo-plate">
-      <!-- keyed on the photo: a new photo gets a fresh overlay, so boxes never sit on the old one -->
-      {#key image.src}
-        <ZoneOverlay {image} boxes={zones.boxes}
-                     alt="Meter photo with {count} marked digit {count === 1 ? 'zone' : 'zones'}" />
-      {/key}
-    </section>
-    <p class="caption">
-      {#if zones.status === 'ok'}
-        {count} {count === 1 ? 'digit' : 'digits'} found · detected {since(zones.detected_at, now)} ago · {zones.model}
-      {:else}
-        Photo taken {since(zones.image.ts, now)} ago
-      {/if}
-    </p>
-  {/if}
+  <section class="zone-controls" aria-labelledby="controls-heading">
+    <h2 id="controls-heading">Review zones</h2>
+    <p>Check the suggested digit boxes before applying them. The meter uses its saved zones for every reading.</p>
+    {#if ip}<a class="text-link" href="http://{ip}/" target="_blank" rel="noopener">Open meter setup <span aria-hidden="true">↗</span></a>{/if}
+    {#if zones && zones.status !== 'no_image'}
+      <div class="actions">
+        <button class="button primary" onclick={setOnMeter} disabled={applying || busy || !ip || count === 0}>{applying ? 'Setting…' : 'Set on meter'}</button>
+        <button class="button" onclick={redetect} disabled={busy || zones.status === 'no_model'}>{busy ? 'Detecting…' : 'Detect again'}</button>
+      </div>
+      {#if !ip}<p class="caption">The meter has not reported its IP address yet, so zones cannot be set.</p>{/if}
+      {#if applied}<p class="result" class:bad={!applied.ok} role={applied.ok ? 'status' : 'alert'}>{applied.text}</p>{/if}
+    {/if}
+  </section>
+</div>
 
-  {#if message}
-    <section class="notice">
-      <h2>{message.title}</h2>
-      <p>{message.body}</p>
-    </section>
-  {/if}
-
-  {#if zones.status !== 'no_image'}
-    <div class="actions">
-      <button class="action" onclick={redetect} disabled={busy || zones.status === 'no_model'}>
-        {busy ? 'Detecting…' : 'Detect again'}
-      </button>
-      <button class="action primary" onclick={setOnMeter}
-              disabled={applying || busy || !ip || zones.boxes.length === 0}>
-        {applying ? 'Setting…' : 'Set on meter'}
-      </button>
-      <button class="action" onclick={saveAsTraining}
-              disabled={saving || busy || !zones.training_enabled || zones.boxes.every((b) => labelOf(b) === 'skip')}>
-        {saving ? 'Saving…' : 'Save as training data'}
-      </button>
+{#if zones && zones.status !== 'no_image'}
+  <section class="labels-section" aria-labelledby="labels-heading">
+    <div class="section-bar"><h2 id="labels-heading">Digit labels</h2></div>
+    {#if count}
+      <p class="caption">Zones run from left to right. Correct each label before saving, or choose “skip” to leave it out.</p>
+      <ol class="zone-list">
+        {#each zones.boxes as b (b.index)}
+          <li>
+            <span class="zone-index">Zone {b.index}</span>
+            <span class="zone-digit">
+              {#if /^\d$/.test(b.digit ?? '')}
+                <Segments text={b.digit} label="Reads {b.digit}, {confidenceLabel(b.digit_conf)}" />
+              {:else}<span aria-label="Reads {b.digit ?? 'nothing'}">{readLabel(b.digit)}</span>{/if}
+            </span>
+            <span class="dims">{Math.round(b.w)} × {Math.round(b.h)} px at {Math.round(b.x)}, {Math.round(b.y)}<br />Box confidence {confidenceLabel(b.conf)}</span>
+            <select class:changed={labelOf(b) !== defaultLabel(b)} aria-label="Label for zone {b.index}" value={labelOf(b)} onchange={(e) => (edits[keyOf(b)] = e.currentTarget.value)}>
+              {#each LABEL_CHOICES as c (c.value)}<option value={c.value}>{c.text}</option>{/each}
+            </select>
+          </li>
+        {/each}
+      </ol>
+    {/if}
+    <div class="training-actions">
+      <button class="button" onclick={saveAsTraining} disabled={saving || busy || !zones.training_enabled || zones.boxes.every((b) => labelOf(b) === 'skip')}>{saving ? 'Saving…' : 'Save as training data'}</button>
+      {#if !zones.training_enabled}<p class="caption">Training data is off. Set TRAINING_HOST_DIR to a folder on this computer and restart the app.</p>{/if}
     </div>
-    {#if !zones.training_enabled}
-      <p class="caption">Training data is off. Set TRAINING_HOST_DIR to a folder on this computer and restart the app.</p>
-    {/if}
-    {#if saved}
-      <p class="result" class:bad={!saved.ok} role={saved.ok ? 'status' : 'alert'}>{saved.text}</p>
-    {/if}
-    {#if !ip}
-      <p class="caption">The meter has not reported its IP address yet, so zones cannot be set.</p>
-    {/if}
-    {#if applied}
-      <p class="result" class:bad={!applied.ok} role={applied.ok ? 'status' : 'alert'}>{applied.text}</p>
-    {/if}
-  {/if}
-
-  {#if zones.boxes.length}
-    <h2 class="section-head">Zones, left to right</h2>
-    <p class="caption">Each zone shows the digit this server reads. Correct a label before you save it as training data; zones set to skip are left out.</p>
-    <ol class="zone-list">
-      {#each zones.boxes as b (b.index)}
-        <li>
-          <span class="idx"><Segments text={String(b.index)} label="Zone {b.index}" /></span>
-          <span class="reads">
-            {#if /^\d$/.test(b.digit ?? '')}
-              <Segments text={b.digit} label="reads {b.digit}, {confidenceLabel(b.digit_conf)}" />
-            {:else}
-              <span class="nodigit" aria-label="reads {b.digit ?? 'nothing'}">{readLabel(b.digit)}</span>
-            {/if}
-          </span>
-          <span class="dims">{Math.round(b.w)} × {Math.round(b.h)} px at {Math.round(b.x)}, {Math.round(b.y)}<br>box {confidenceLabel(b.conf)}</span>
-          <select class="label" class:changed={labelOf(b) !== defaultLabel(b)} aria-label="Label for zone {b.index}"
-                  value={labelOf(b)} onchange={(e) => (edits[keyOf(b)] = e.currentTarget.value)}>
-            {#each LABEL_CHOICES as c (c.value)}<option value={c.value}>{c.text}</option>{/each}
-          </select>
-        </li>
-      {/each}
-    </ol>
-  {/if}
-{:else if !error}
-  <div class="skeleton photo-block"></div>
-  <div class="skeleton line"></div>
+    {#if saved}<p class="result" class:bad={!saved.ok} role={saved.ok ? 'status' : 'alert'}>{saved.text}</p>{/if}
+  </section>
 {/if}

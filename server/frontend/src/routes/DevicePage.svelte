@@ -46,78 +46,64 @@
   })
 </script>
 
-<header class="bar">
-  <a class="back" href="#/" aria-label="All meters">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>
-  </a>
-  <h1>{device?.name ?? id}</h1>
-  {#if device}<StatusBadge online={device.online} />{/if}
-</header>
-<nav class="tabs" aria-label="Device sections">
-  <a href="#/device/{encodeURIComponent(id)}" aria-current={tab === 'usage' ? 'page' : undefined}
-     class:active={tab === 'usage'}>Usage</a>
-  <a href="#/device/{encodeURIComponent(id)}/zones" aria-current={tab === 'zones' ? 'page' : undefined}
-     class:active={tab === 'zones'}>Suggested zones</a>
-</nav>
-{#if tab === 'zones'}
-  <main>
+<svelte:head><title>{device?.name ?? id} · Meter OCR</title></svelte:head>
+<main class="shell detail" id="main-content" tabindex="-1">
+  <header class="detail-heading">
+    <div class="cover-caption"><span class="registration" aria-hidden="true"></span> Device register</div>
+    <h1>{device?.name ?? id}</h1>
+    <div class="device-meta">
+      {#if device}<StatusBadge online={device.online} />{/if}
+      {#if device?.name && device.name !== id}<span>{id}</span>{/if}
+      {#if device?.ip}<a class="text-link" href="http://{device.ip}/" target="_blank" rel="noopener">Meter setup <span aria-hidden="true">↗</span></a>{/if}
+    </div>
+  </header>
+  <nav class="tabs" aria-label="Device sections">
+    <a href="#/device/{encodeURIComponent(id)}" aria-current={tab === 'usage' ? 'page' : undefined}>Usage</a>
+    <a href="#/device/{encodeURIComponent(id)}/zones" aria-current={tab === 'zones' ? 'page' : undefined}>Suggested zones</a>
+  </nav>
+  {#if tab === 'zones'}
     <ZonesTab {id} ip={device?.ip} />
-  </main>
-{:else}
-{#if error}
-  <div class="banner" role="alert">Couldn't load. <button onclick={load}>Retry</button></div>
-{/if}
-<main>
-  {#if data}
-    <section class="reading-block">
-      <div class="figure">
-        <Segments text={formatKwh(data.total)} cells={6} label="{formatKwh(data.total)} {data.unit}" />
-      </div>
-      <div class="unit-row">
-        <span class="unit">{data.unit}</span>
-        <p class="muted">used {periodNoun(data.period)}</p>
-      </div>
-      {#if data.differential}
-        <p class="diff">{formatKwh(data.differential.start_value)} to {formatKwh(data.differential.end_value)} {data.unit}</p>
-      {/if}
-      {#if data.has_reset}
-        <p class="note">Meter reset in this period. Total excludes the jump.</p>
-      {/if}
-      {#if device?.ip}
-        <a class="setup" href="http://{device.ip}/" target="_blank" rel="noopener">Meter setup (zones, settings) <svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
-      {/if}
-    </section>
-  {:else if !error}
-    <div class="figure" role="status" aria-label="Loading"><Segments text="------" cells={6} label="Loading" /></div>
-  {/if}
-
-  <div class="keys" role="tablist" aria-label="Partition">
-    {#each PERIODS as [p, label] (p)}
-      <button role="tab" aria-selected={period === p} class:active={period === p} onclick={() => (period = p)}>
-        {label}
-      </button>
-    {/each}
-  </div>
-
-  {#if data}
-    <nav class="window" aria-label="Time window">
-      <button aria-label="Previous" disabled={!data.prev_anchor} onclick={() => (anchor = data.prev_anchor)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
-      <span>{windowLabel(data.period, data.window_start, data.window_end)}</span>
-      <button aria-label="Next" disabled={!data.next_anchor} onclick={() => (anchor = data.next_anchor)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
-    </nav>
-
-    <BarChart labels={chart.labels} titles={chart.titles} values={chart.values} unit={data.unit} />
-
-    {#if data.current}
-      <p class="now">
-        <span>Meter now</span>
-        <span class="figure"><Segments text={formatKwh(data.current.value)} label="{formatKwh(data.current.value)} {data.unit}" /></span>
-        <span>{data.unit} · {dateTime(data.current.ts)}</span>
-      </p>
+  {:else}
+    {#if error}
+      <div class="feedback failure" role="alert"><strong>Usage data unavailable</strong><button class="button" onclick={load}>Retry</button></div>
     {/if}
-  {:else if !error}
-    <div class="skeleton line"></div>
-    <div class="skeleton block"></div>
+    <div class="usage-layout">
+      <section class="total-panel" aria-labelledby="total-heading">
+        <h2 id="total-heading"><span class="registration" aria-hidden="true"></span> Consumption</h2>
+        {#if data}
+          <div class="total-value">
+            <Segments text={formatKwh(data.total)} cells={4} label="{formatKwh(data.total)} {data.unit}" />
+            <p><b>{data.unit}</b> used {periodNoun(data.period)}</p>
+          </div>
+          {#if data.differential}
+            <div class="baseline"><span>Meter range</span><strong>{formatKwh(data.differential.start_value)} – {formatKwh(data.differential.end_value)} {data.unit}</strong></div>
+          {/if}
+          {#if data.has_reset}<p class="reset-note">Meter reset during this period. The total excludes the jump.</p>{/if}
+        {:else}
+          <p class="total-placeholder" role="status">{error ? 'Reading unavailable' : 'Loading consumption…'}</p>
+        {/if}
+      </section>
+      <section class="history" aria-labelledby="history-heading">
+        <h2 id="history-heading">Usage history</h2>
+        <div class="periods" role="group" aria-label="Usage interval">
+          {#each PERIODS as [p, label] (p)}
+            <button aria-pressed={period === p} onclick={() => (period = p)}>{label}</button>
+          {/each}
+        </div>
+        {#if data}
+          <nav class="window" aria-label="Time window">
+            <strong>{windowLabel(data.period, data.window_start, data.window_end)}</strong>
+            <button class="round-button" aria-label="Previous time window" disabled={!data.prev_anchor} onclick={() => (anchor = data.prev_anchor)}>←</button>
+            <button class="round-button" aria-label="Next time window" disabled={!data.next_anchor} onclick={() => (anchor = data.next_anchor)}>→</button>
+          </nav>
+          <BarChart labels={chart.labels} titles={chart.titles} values={chart.values} unit={data.unit} />
+        {:else if !error}
+          <div class="loading-chart" aria-hidden="true"></div>
+        {/if}
+      </section>
+    </div>
+    {#if data?.current}
+      <div class="latest"><h2>Latest meter reading</h2><strong>{formatKwh(data.current.value)} <small>{data.unit}</small></strong><span>{dateTime(data.current.ts)}</span></div>
+    {/if}
   {/if}
 </main>
-{/if}

@@ -1,128 +1,168 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-28T00:00:00Z",
+  "generatedAt": "2026-11-26T00:00:00Z",
   "title": "Design System: Meter OCR",
   "extensions": {
     "colorMeta": {
-      "glass": { "role": "neutral", "displayName": "Reflective Glass", "canonical": "#c6d2ad", "dark": "#131c14", "tonalRamp": ["#3a4430", "#566346", "#728360", "#8f9f78", "#a9b88f", "#c6d2ad", "#dbe4c6", "#eef3e0"] },
-      "segment-ink": { "role": "primary", "displayName": "Segment Ink", "canonical": "#1b2316", "dark": "#d6e8a8", "tonalRamp": ["#1b2316", "#2d3a25", "#3f4f35", "#566a49", "#738a62", "#93aa80", "#b6c9a2", "#d6e8a8"] },
-      "ghost-segment": { "role": "neutral", "displayName": "Ghost Segment", "canonical": "#b3c099", "dark": "#1f2c20", "tonalRamp": ["#2e3a24", "#475637", "#60714a", "#7a8d5f", "#94a679", "#b3c099", "#cbd6b5", "#e2e9d3"] },
-      "ink-soft": { "role": "neutral", "displayName": "Soft Ink", "canonical": "#3b4630", "dark": "#9db287", "tonalRamp": ["#1f2619", "#2b3422", "#3b4630", "#4f5d41", "#657655", "#7d9068", "#9db287", "#c0d0ad"] },
-      "rule": { "role": "neutral", "displayName": "Rule", "canonical": "#a3b189", "dark": "#2b3a2c", "tonalRamp": ["#2b3a2c", "#46583f", "#617552", "#7b9066", "#8fa176", "#a3b189", "#bcc8a7", "#d6dfc7"] },
-      "bezel": { "role": "neutral", "displayName": "Bezel", "canonical": "#262d21", "dark": "#090e0a", "tonalRamp": ["#090e0a", "#131a12", "#1b2316", "#262d21", "#38412f", "#4e5a42", "#6a7858", "#8b9a74"] },
-      "bezel-ink": { "role": "neutral", "displayName": "Bezel Ink", "canonical": "#e8efd8", "dark": "#d6e8a8", "tonalRamp": ["#7f8c68", "#98a67f", "#b1bf98", "#c4d1ab", "#d6e8a8", "#e8efd8", "#f1f6e6", "#f8fbf0"] },
-      "key": { "role": "neutral", "displayName": "Key", "canonical": "#38412f", "dark": "#1b271c", "tonalRamp": ["#040704", "#1a2016", "#1b271c", "#2a3322", "#38412f", "#4d5a40", "#667559", "#829472"] },
-      "key-edge": { "role": "neutral", "displayName": "Key Edge", "canonical": "#1a2016", "dark": "#040704", "tonalRamp": ["#040704", "#0c110a", "#1a2016", "#262d21", "#343d2c", "#454f3a", "#586449", "#6d7b5c"] },
-      "zone-amber": { "role": "secondary", "displayName": "Zone Amber (photos only)", "canonical": "#ffcf2e", "tonalRamp": ["#5c4700", "#8a6a00", "#b88d00", "#e0ad10", "#ffcf2e", "#ffdb62", "#ffe795", "#fff3c9"] },
-      "anchor-cyan": { "role": "secondary", "displayName": "Anchor Cyan (setup canvas only)", "canonical": "#4fd1ff", "tonalRamp": ["#00394d", "#005a7a", "#0480a8", "#25a8d6", "#4fd1ff", "#7fdeff", "#abe9ff", "#d3f5ff"] }
+      "surface": {
+        "displayName": "Raised Charcoal",
+        "canonical": "#151518",
+        "role": "neutral"
+      },
+      "paper": {
+        "displayName": "Night Canvas",
+        "canonical": "#0b0b0d",
+        "role": "neutral"
+      },
+      "amber": {
+        "displayName": "Zone Amber",
+        "canonical": "#ffb36f",
+        "role": "secondary"
+      },
+      "cyan": {
+        "displayName": "Anchor Cyan",
+        "canonical": "#48c8eb",
+        "role": "secondary"
+      },
+      "ink": {
+        "displayName": "Warm White",
+        "canonical": "#f4f0e9",
+        "role": "primary"
+      },
+      "muted": {
+        "displayName": "Soft Gray",
+        "canonical": "#aaa6a0",
+        "role": "neutral"
+      },
+      "rule": {
+        "displayName": "Contour Rule",
+        "canonical": "#39383b",
+        "role": "neutral"
+      },
+      "orange": {
+        "displayName": "Signal Orange",
+        "canonical": "#ff6b16",
+        "role": "primary"
+      }
     },
     "typographyMeta": {
-      "body": { "displayName": "Body", "purpose": "System sans for all text; tabular figures. No web fonts." },
-      "title": { "displayName": "Title", "purpose": "Device name in the bezel; setup page heading." },
-      "row-title": { "displayName": "Row title", "purpose": "Device names in list rows and notice headings." },
-      "unit": { "displayName": "Unit", "purpose": "Unit under the hero segment reading." },
-      "label": { "displayName": "Annunciator label", "purpose": "Uppercase status word beside the status mark." }
+      "body": {
+        "displayName": "Body",
+        "purpose": "System monospace UI voice inspired by Peaches, with tracked labels and warm readable copy."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Heavy uppercase monospaced headings that carry the dashboard identity."
+      },
+      "technical": {
+        "displayName": "Technical",
+        "purpose": "Monospaced device IDs, timestamps, and measurements."
+      },
+      "segments": {
+        "displayName": "Segment numerals",
+        "purpose": "Authored seven-segment SVG for energy readings."
+      }
     },
-    "shadows": [
-      { "name": "key-lift", "value": "0 2px 3px var(--key-edge)", "purpose": "Resting keys, tabs and setup buttons." },
-      { "name": "key-pressed", "value": "inset 0 2px 3px rgba(0, 0, 0, 0.35)", "purpose": "Chosen period, active tab, active setup tool." }
-    ],
+    "shadows": [],
     "motion": [
-      { "name": "skeleton-pulse", "value": "1.4s ease-in-out infinite, opacity to 0.5", "purpose": "Ghost-colored loading blocks; disabled under prefers-reduced-motion." },
-      { "name": "key-press", "value": "translateY(1px), shadow removed", "purpose": "Active press on keys; disabled under prefers-reduced-motion." }
+      {
+        "name": "instrument-trace",
+        "value": "1.2s cubic-bezier(0.16,1,0.3,1)",
+        "purpose": "Draw the technical measurement route once on index entry; reduced motion shows it complete immediately."
+      },
+      {
+        "name": "image-treatment",
+        "value": "300ms opacity transition",
+        "purpose": "Acknowledge the user-selected Lines, Dots, Grid, or Image treatment."
+      },
+      {
+        "name": "hero-zoom",
+        "value": "user-controlled image scale",
+        "purpose": "Inspect the instrument photograph; transitions respect reduced-motion."
+      },
+      {
+        "name": "loading-pulse",
+        "value": "1.4s opacity pulse",
+        "purpose": "Mark a loading state; disabled under prefers-reduced-motion."
+      }
     ],
     "breakpoints": [
-      { "name": "column", "value": "640px max-width main, 760px on setup page" },
-      { "name": "theme", "value": "prefers-color-scheme: dark, or data-theme on root (app only)" }
+      {
+        "name": "tablet",
+        "value": "54rem: tighten paired content columns"
+      },
+      {
+        "name": "mobile",
+        "value": "42rem: stack page sections and simplify fleet rows"
+      },
+      {
+        "name": "small-mobile",
+        "value": "23rem: stack cover text"
+      }
     ]
   },
   "components": [
     {
-      "name": "Bezel",
+      "name": "Masthead",
       "kind": "nav",
-      "refersTo": "bezel",
-      "description": "Dark sticky strip holding the device name, status annunciator and section keys.",
-      "html": "<div class=\"ds-bezel\"><h1>Kitchen meter</h1><span class=\"ds-badge\"><span class=\"ds-dot on\"></span>online</span></div>",
-      "css": ".ds-bezel { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: #262d21; color: #e8efd8; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; } .ds-bezel h1 { flex: 1; margin: 0; font-size: 1.25rem; font-weight: 700; } .ds-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; } .ds-dot { width: 10px; height: 10px; background: currentColor; } .ds-dot.on { background: currentColor; }"
+      "refersTo": "masthead",
+      "description": "Compact site identity and return navigation above the editorial index or device view.",
+      "html": "<header class=\"ds-masthead\"><a href=\"#\">Meter<span>OCR</span></a><small>Electricity monitoring</small></header>",
+      "css": ".ds-masthead { display:flex; align-items:center; justify-content:space-between; gap:1rem; min-height:4.75rem; border-bottom:1px solid #c5c2b9; color:#262421; font:400 1rem/1.45 system-ui,sans-serif; } .ds-masthead a { color:inherit; font-size:1.65rem; font-weight:750; letter-spacing:-.065em; text-decoration:none; } .ds-masthead a span { margin-left:.2rem; font:700 .63rem ui-monospace,monospace; } .ds-masthead small { color:#605c57; } .ds-masthead a:focus-visible { outline:3px solid #b5a5ff; outline-offset:3px; }"
     },
     {
-      "name": "Key",
-      "kind": "custom",
-      "refersTo": "key",
-      "description": "Physical key for period, window and action controls; the pressed state is lit glass.",
-      "html": "<button class=\"ds-key\">Day</button> <button class=\"ds-key ds-pressed\">Week</button>",
-      "css": ".ds-key { min-height: 44px; min-width: 72px; padding: 0 4px; border: 1px solid #1a2016; border-radius: 4px; background: #38412f; color: #e8efd8; font: 700 0.8125rem system-ui, 'Segoe UI', Roboto, sans-serif; cursor: pointer; box-shadow: 0 2px 3px #1a2016; } .ds-key:hover { background: #262d21; } .ds-key:focus-visible { outline: 3px solid #e8efd8; outline-offset: 2px; } .ds-key:active { transform: translateY(1px); box-shadow: none; } .ds-pressed { background: #c6d2ad; color: #1b2316; box-shadow: inset 0 2px 3px rgba(0,0,0,0.35); outline: 2px solid #1b2316; outline-offset: -2px; }"
-    },
-    {
-      "name": "Tab Key",
+      "name": "Fleet Register Row",
       "kind": "nav",
-      "refersTo": "key",
-      "description": "Section tab on the bezel; the selected tab is pressed in and lit.",
-      "html": "<div class=\"ds-tabs\"><a class=\"ds-tab ds-active\" href=\"#\">Usage</a><a class=\"ds-tab\" href=\"#\">Zones</a></div>",
-      "css": ".ds-tabs { display: flex; gap: 6px; padding: 0 20px 12px; background: #262d21; } .ds-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #1a2016; border-radius: 4px; background: #38412f; color: #e8efd8; font: 700 1rem system-ui, sans-serif; text-decoration: none; box-shadow: 0 2px 3px #1a2016; } .ds-tab:hover { background: #262d21; } .ds-tab:focus-visible { outline: 3px solid #e8efd8; outline-offset: 2px; } .ds-tab.ds-active { background: #c6d2ad; color: #1b2316; box-shadow: inset 0 2px 3px rgba(0,0,0,0.35); }"
+      "refersTo": "device-row",
+      "description": "A meter name, connection state, latest reading, and direct route to its detail view.",
+      "html": "<a class=\"ds-register-row\" href=\"#\"><strong>Kitchen meter</strong><span>● online</span><b>12,345 kWh</b><i>↗</i></a>",
+      "css": ".ds-register-row { display:grid; grid-template-columns:1.25fr .6fr .8fr 2.25rem; align-items:center; gap:1rem; min-height:5.75rem; padding:1rem 0; border-bottom:1px solid #c5c2b9; color:#262421; text-decoration:none; } .ds-register-row strong { font-size:1.4rem; font-weight:600; letter-spacing:-.045em; } .ds-register-row span { color:#316548; font: .78rem ui-monospace,monospace; } .ds-register-row b { text-align:right; font-size:1.8rem; font-weight:550; } .ds-register-row i { display:grid; place-items:center; width:2rem; height:2rem; border:1px solid #c5c2b9; border-radius:50%; font-style:normal; } .ds-register-row:hover i { background:#b5a5ff; } .ds-register-row:focus-visible { outline:3px solid #b5a5ff; outline-offset:3px; }"
     },
     {
-      "name": "Annunciator",
-      "kind": "chip",
-      "refersTo": "bezel",
-      "description": "Status mark with its word: lit square online, hollow square offline, hollow round unknown.",
-      "html": "<span class=\"ds-an on\"><i></i>online</span> <span class=\"ds-an\"><i></i>offline</span> <span class=\"ds-an unk\"><i></i>unknown</span>",
-      "css": ".ds-an { display: inline-flex; align-items: center; gap: 7px; color: #1b2316; font: 700 0.75rem system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; } .ds-an i { width: 10px; height: 10px; background: transparent; box-shadow: inset 0 0 0 2px currentColor; } .ds-an.on i { background: currentColor; } .ds-an.unk i { border-radius: 50%; }"
-    },
-    {
-      "name": "Segment Reading",
+      "name": "Reading Instrument",
       "kind": "custom",
-      "refersTo": "glass",
-      "description": "Hero reading: lit seven-segment digits over ghost cells. Loading state is dashes.",
-      "html": "<svg class=\"ds-seg\" viewBox=\"0 0 124 92\" role=\"img\" aria-label=\"17\"><g transform=\"translate(2 0) skewX(-4)\"><polygon class=\"s\" points=\"9,6 13,2 39,2 43,6 39,10 13,10\"/><polygon class=\"s on\" points=\"46,9 50,13 50,39 46,43 42,39 42,13\"/><polygon class=\"s on\" points=\"46,49 50,53 50,79 46,83 42,79 42,53\"/></g><g transform=\"translate(64 0) skewX(-4)\"><polygon class=\"s on\" points=\"9,6 13,2 39,2 43,6 39,10 13,10\"/><polygon class=\"s on\" points=\"46,9 50,13 50,39 46,43 42,39 42,13\"/><polygon class=\"s on\" points=\"46,49 50,53 50,79 46,83 42,79 42,53\"/></g></svg>",
-      "css": ".ds-seg { display: block; width: 100%; max-width: 240px; height: auto; background: #c6d2ad; } .ds-seg .s { fill: #b3c099; } .ds-seg .s.on { fill: #1b2316; }"
+      "refersTo": "total-panel",
+      "description": "Violet consumption field with meter-authored seven-segment numerals and supporting unit text.",
+      "html": "<section class=\"ds-reading\"><small>Consumption</small><strong>12.34</strong><span>kWh used today</span></section>",
+      "css": ".ds-reading { display:flex; flex-direction:column; gap:1rem; min-height:20rem; padding:2rem; background:#b5a5ff; color:#262034; } .ds-reading small { font: .8rem ui-monospace,monospace; } .ds-reading strong { font:600 4rem/1 system-ui,sans-serif; letter-spacing:-.06em; } .ds-reading span { font-size:1.1rem; }"
     },
     {
-      "name": "Notice",
-      "kind": "card",
-      "refersTo": "notice",
-      "description": "Inverted flat block for reset notes, empty states and errors.",
-      "html": "<div class=\"ds-notice\"><h2>No photo yet</h2><p>The device has not sent a picture.</p></div>",
-      "css": ".ds-notice { padding: 14px 16px; background: #1b2316; color: #c6d2ad; font-family: system-ui, sans-serif; } .ds-notice h2 { margin: 0; font-size: 1.125rem; font-weight: 700; } .ds-notice p { margin: 8px 0 0; line-height: 1.5; }"
+      "name": "Interval Controls",
+      "kind": "button",
+      "refersTo": "periods",
+      "description": "Five time partitions; the selected range is visibly pressed and programmatically marked.",
+      "html": "<div class=\"ds-periods\"><button>Hourly</button><button aria-pressed=\"true\">Daily</button><button>Weekly</button></div>",
+      "css": ".ds-periods { display:flex; gap:.4rem; } .ds-periods button { flex:1; min-height:2.75rem; padding:.4rem .65rem; border:1px solid #c5c2b9; border-radius:2rem; background:transparent; color:#262421; font:550 .9rem system-ui,sans-serif; } .ds-periods button[aria-pressed=true] { border-color:#262421; background:#262421; color:#f5f3ed; } .ds-periods button:hover { background:#b5a5ff; color:#262034; } .ds-periods button:focus-visible { outline:3px solid #b5a5ff; outline-offset:3px; }"
     },
     {
-      "name": "Photo Plate with Zone Box",
+      "name": "Camera Zone Plate",
       "kind": "custom",
       "refersTo": "photo-plate",
-      "description": "Meter photo framed in the bezel; amber box over a black casing with a numbered amber badge.",
-      "html": "<div class=\"ds-plate\"><svg viewBox=\"0 0 160 90\"><rect x=\"40\" y=\"25\" width=\"40\" height=\"40\" class=\"c\"/><rect x=\"40\" y=\"25\" width=\"40\" height=\"40\" class=\"z\"/><rect x=\"40\" y=\"13\" width=\"12\" height=\"12\" fill=\"#ffcf2e\"/><text x=\"46\" y=\"19.5\" class=\"t\">1</text></svg></div>",
-      "css": ".ds-plate { padding: 6px; background: #262d21; max-width: 320px; } .ds-plate svg { display: block; width: 100%; background: #b3c099; } .ds-plate .c { fill: none; stroke: #000; stroke-width: 3px; vector-effect: non-scaling-stroke; } .ds-plate .z { fill: none; stroke: #ffcf2e; stroke-width: 2px; vector-effect: non-scaling-stroke; } .ds-plate .t { fill: #1b2316; font: 700 8px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }"
+      "description": "Camera image inside a dark frame with amber digit-zone outlines and labels.",
+      "html": "<div class=\"ds-zone-plate\"><div role=\"img\" aria-label=\"Meter image with one marked digit zone\"></div><span>1</span></div>",
+      "css": ".ds-zone-plate { position:relative; padding:6px; background:#262421; } .ds-zone-plate div { min-height:12rem; background:repeating-linear-gradient(135deg,#ded8e4 0 20px,#d4cedb 20px 40px); } .ds-zone-plate span { position:absolute; top:1rem; left:1rem; padding:.2rem .4rem; background:#ffd16c; color:#262034; font:700 .8rem ui-monospace,monospace; }"
     }
   ],
   "narrative": {
-    "northStar": "LCD Glass",
-    "overview": "The app wears the display it reads. Daylight is reflective grey-green glass with near-black segment ink; night is a backlit pane with pale lime segments. A dark bezel strip frames the glass and holds the device name, the status and the section keys. Numbers are authored SVG seven-segment digits with unlit ghost segments showing, so a reading looks like the meter on the wall. Everything else is system sans text.\n\nThe system is flat and quiet. There are no cards, no rounded dashboard tiles, no glow and no gradients. Controls are small physical keys on the bezel or glass. Density is phone-first: a 640px column, 44px minimum touch targets, one hero figure per screen.",
+    "northStar": "Nocturnal meter instrument",
+    "overview": "A dark contour-line dashboard adapts Peaches' orange focal interaction and monospaced typography for a live meter network. Warm white readings and focused orange controls sit on a near-black canvas; consumption remains in the authored seven-segment display.",
     "keyCharacteristics": [
-      "Figures are segments, text is system sans; no web fonts anywhere (the setup page runs on a LAN device).",
-      "Two inks on one glass: segment ink for content, soft ink for secondary text.",
-      "Bezel strip plus keys give the only raised surfaces.",
-      "Status is an annunciator with its word, never color alone.",
-      "Light and dark themes are both first-class and follow prefers-color-scheme."
+      "Near-black canvas with subtle contour lines and orange signal accents.",
+      "Peaches-inspired monospaced typography with bold uppercase display headings and tracked labels.",
+      "Consumption totals use the authored seven-segment display.",
+      "Device pages and calibration retain their full workflows and stack at narrow widths.",
+      "The on-device setup page stays self-contained with system fonts."
     ],
-    "rules": [
-      { "name": "The Two-Inks Rule", "body": "Content is segment ink on glass, supporting text is soft ink. A third text color is a defect.", "section": "colors" },
-      { "name": "The Overlay-Only Accent Rule", "body": "Amber marks boxes on photos and cyan marks the anchor on the setup canvas. They never appear on the glass, in chrome, or as status colors.", "section": "colors" },
-      { "name": "The Inversion Rule", "body": "Night swaps glass and segment, it does not add colors. Pressed keys and tab selection use glass-on-ink pairing (on-bg / on-ink) in both themes.", "section": "colors" },
-      { "name": "The Segments-For-Numbers Rule", "body": "A reading, total, confidence or zone index is drawn with the Segments component, never typed in sans. Units and symbols (kWh, %) stay text.", "section": "typography" },
-      { "name": "The Key-Only Shadow Rule", "body": "Only keys cast a shadow; panels, notices and rows stay flat.", "section": "elevation" }
-    ],
+    "rules": [],
     "dos": [
-      "Do draw every reading with Segments over ghost segments, and keep a visible unlit state for missing data (dashes).",
-      "Do pair every status mark with its word.",
-      "Do keep touch targets at 44px minimum and the focus ring at 3px.",
-      "Do invert via the theme tokens at night rather than introducing new colors.",
-      "Do use system fonts only so the setup page works offline on the device."
+      "Preserve existing routes, polling, controls, API behavior, and setup drawing interactions.",
+      "Use visible keyboard focus, descriptive labels, text alongside status marks, and reduced-motion support.",
+      "Keep touch targets at least 44px high."
     ],
     "donts": [
-      "Don't use amber or cyan on the glass, in chrome or as status colors.",
-      "Don't add cards, rounded tiles, gradients, glow or shadows beyond the key lift.",
-      "Don't set numbers in sans where a segment display belongs.",
-      "Don't add a web font or CDN asset to the app or setup page."
+      "Do not add remote fonts or external runtime assets.",
+      "Do not replace meter reading numerals with ordinary text styling.",
+      "Do not use accent color as the sole indication of status."
     ]
   }
 }

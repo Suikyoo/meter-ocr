@@ -121,6 +121,9 @@ taken, set another one with `APP_PORT=8081 docker compose up -d --build`. Point 
 `METER_MQTT_URI` at `mqtt://<host>:1883`. Devices appear in the app on their first status message
 or reading. Set `TZ` in `docker-compose.yml` to your time zone; consumption is bucketed in that zone.
 
+Settings such as the port and the optional host folders live in `server/.env`. Copy
+`server/.env.example` to `server/.env` and edit it; Compose reads it automatically.
+
 The app stores every reading in SQLite (`app-data` volume) and keeps an hourly consumption
 rollup. Consumption is the sum of increases between accepted readings; a `reset` reading starts a
 new baseline. After changing that rule, rebuild the rollup. Ingest waits up to 60 s for the

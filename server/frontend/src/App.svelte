@@ -1,4 +1,5 @@
 <script>
+  import Masthead from './lib/Masthead.svelte'
   import DeviceList from './routes/DeviceList.svelte'
   import DevicePage from './routes/DevicePage.svelte'
 
@@ -11,7 +12,6 @@
     return () => window.removeEventListener('hashchange', onChange)
   })
 
-  // #/device/<id> is the usage tab, #/device/<id>/zones the zones tab.
   const route = $derived.by(() => {
     if (!hash.startsWith(PREFIX)) return null
     const rest = hash.slice(PREFIX.length)
@@ -20,6 +20,11 @@
   })
 </script>
 
+<a class="skip" href="#main-content" onclick={(event) => {
+  event.preventDefault()
+  document.getElementById('main-content')?.focus()
+}}>Skip to content</a>
+<Masthead detail={Boolean(route)} />
 {#if route}
   {#key route.id}
     <DevicePage id={route.id} tab={route.tab} />
